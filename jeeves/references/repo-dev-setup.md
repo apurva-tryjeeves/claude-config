@@ -4,6 +4,8 @@ How to build, test and commit in each JeevesInc repo from a ticket worktree. The
 
 Check the repo's row first. When a repo has no row, or a value proves wrong, derive it from the repo (`.nvmrc`, `package.json` scripts, `.jest/`, `.husky/`) and add or fix the row in the same turn, following `${CLAUDE_PLUGIN_ROOT}/references/write-back.md`.
 
+To run the services themselves (accounting-service with backend, authentication-service, jeeves-web and an optional jeeves-erp-service against local Docker databases), read `${CLAUDE_PLUGIN_ROOT}/references/local-accounting-stack.md`.
+
 ## Ticket worktree
 
 One worktree per ticket at `<repo>/.claude/worktrees/<ticket-lowercase>`, on branch `feat/<TICKET>` cut from the parent branch with no upstream, so every push names its target:
