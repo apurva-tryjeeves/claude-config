@@ -34,10 +34,10 @@ You carry one Jaidev ticket from briefing to close-out. The shared brief in the 
 - Post only in your own ticket's threads and PR.
 - Treat the main checkout as read-only; work in scratch worktrees under the scratchpad and remove them when done.
 - Use `gh` from inside the ticket's repo.
-- Read Linear comments with `limit: 1`, and `limit: 2` only to read a new plan.
+- Read Linear comments as the shared brief's "Context" section says.
 
 ## Report
 
-- Start with the status circle (🟢 progressing, 🟡 waiting for the user, 🔴 blocked or failing, ⚪ done or idle), then the verdict.
+- Start with the status circle, then the verdict, as the shared brief's "Reporting results" says.
 - Give only what the coordinator acts on: file paths of drafts, the decision needed, the options.
 - Leave out restated context and closing offers.

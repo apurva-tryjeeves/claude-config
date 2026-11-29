@@ -54,8 +54,10 @@ Used to resolve `exchange_rates.sourceCurrency` (numeric) to an alpha code via `
 
 Holds MFA/OTP codes for actions like login — this is where a dev-env login OTP
 lives when email delivery isn't configured/checked (retrieve it directly
-instead of waiting on an email). Read it on dev and preprod only; on prod,
-decline and say the code reaches the user by email.
+instead of waiting on an email).
+
+**Prod rule:** read this table on dev and preprod. On
+prod, answer that the code reaches the user by email, and leave the table unread.
 
 | Column | Type | Notes |
 | --- | --- | --- |
@@ -257,7 +259,6 @@ WHERE tag LIKE "%accounting%"
 
 ## Prod notes
 
-Prod `exchange_rates` write cadence is sporadic, not periodic: as of 2026-08-25 the
-newest row was `2026-04-29` (a single 112-row bulk run), with prior writes on
-2026-03-28, 2026-03-10, 2025-11-25. Do not assume a running cron writes rows
-continuously in prod when using row recency as a health signal.
+Treat prod `exchange_rates` row recency as a weak health signal: writes are
+sporadic bulk runs. As of 2026-08-25 the newest row was `2026-04-29` (a single
+112-row bulk run), with prior writes on 2026-03-28, 2026-03-10, 2025-11-25.

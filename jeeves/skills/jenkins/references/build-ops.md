@@ -36,8 +36,8 @@ what makes the overlap meaningful. The two together confirm the race:
 
 - The failed build lost the git lock to a concurrent run — retrigger it and
   it passes on its own.
-- Report the race itself as the root cause, so the result reads as a CI
-  concurrency problem rather than a code issue in the deployed module.
+- Report the race itself as the root cause: a CI concurrency problem, with
+  the deployed module's code in the clear.
 - For a lasting fix, point at the job's concurrency/workspace config: serialize
   its builds, or give each build/executor its own workspace.
 
@@ -46,17 +46,38 @@ what makes the overlap meaningful. The two together confirm the race:
 These change shared CI/deployment state, on dev Jenkins only. Confirm the
 exact job and the action with the user before running any of them.
 
-See `deploy-develop-environment.md` for a full worked trigger flow — checking
-the target slot, fetching a CSRF crumb, `buildWithParameters`, then resolving
-the queue id to your build number with `jenkins-api queued`. The same
-mechanics apply to any job: swap in that job's name and parameters.
+### Trigger
+
+POST the parameters to `buildWithParameters` with a CSRF crumb, keep the
+response headers, and resolve the queue id to your build number — all in one
+Bash call, since shell variables last only for that call:
+
+```bash
+HDRS=$(mktemp)
+jenkins-api "job/<job>/buildWithParameters" -H "$(jenkins-api crumb)" -X POST \
+  --data-urlencode "<NAME>=<value>" -D "$HDRS"
+jenkins-api queued "$(sed -n 's/^location: //Ip' "$HDRS")"
+```
+
+- The POST returns `201` with a `Location: .../queue/item/<id>/` header and no
+  build number yet.
+- `queued` prints the build number once assigned, or `waiting: <why>` while
+  the item sits in the queue; rerun it with the queue id until it prints the
+  number. Jenkins keeps a queue item for about five minutes past the build's
+  start, so resolve it right away.
+- Pass that number to every later `status` and `log` call.
+
+`deploy-develop-environment.md` → "Deploying a service — flow" is the worked
+example: checking the target slot, building `MODULES`, then this trigger.
+
+### Retry
 
 To **retry** a past build (e.g. a failed deploy), read its parameters, confirm
 them with the user, and submit them fresh:
 
 - For a plain job, resubmit the captured parameters as they are.
 - For `deploy-DEVELOP-environment`, decode the captured `MODULES` with
-  `python3 scripts/modules.py --decode`, confirm the enabled services and
+  `python3 scripts/modules.py --decode '<captured MODULES>'`, confirm the enabled services and
   branches with the user, then build a new string with one `--set` per service.
   That applies the current mode rule and service order — the old string can
   carry a mode that already failed (`latest` on a feature branch) or an
@@ -73,11 +94,12 @@ for a in d.get('actions', []):
 "
 ```
 
-Abort a running build — POSTs need a CSRF crumb:
+### Abort
+
+Abort a running build with a POST carrying a CSRF crumb:
 
 ```bash
-CRUMB=$(jenkins-api crumb)
-jenkins-api "job/<job>/<build-number>/stop" -H "$CRUMB" -X POST
+jenkins-api "job/<job>/<build-number>/stop" -H "$(jenkins-api crumb)" -X POST
 ```
 
 ## Check whether a build's EC2 agent is still alive
@@ -98,7 +120,6 @@ aws ec2 describe-instances --profile jeeves_dev --instance-ids <instance-id> --q
 The `jeeves_dev` AWS SSO profile comes from the marketplace README's AWS setup.
 Refresh an expired token as `jeeves:aws-secrets` "Authentication" describes.
 
-The `Developers` SSO role supports EC2 instance-state checks
-(`describe-instances`) as shown above. Confirm SSM session permissions
-(`ssm:DescribeInstanceInformation` and similar) have been added to the role
-before relying on direct SSM access to a live agent.
+The `Developers` SSO role covers the `describe-instances` check above. Its
+SSM session permissions are unconfirmed, so ask the user before opening an SSM
+session to a live agent.

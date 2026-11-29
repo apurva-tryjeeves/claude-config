@@ -24,7 +24,7 @@ ORDER BY i.companyId, i.id
 ```
 
 - `mail` `sent`: notification-service wrote an audit row with an SES `awsMessageId`.
-- `mail` `not sent`: the mail stopped before SES, which on a dev env means a recipient domain outside `ALLOWED_EMAIL_DOMAINS` (`SKILL.md` → Flow step 2).
+- `mail` `not sent`: the mail stopped before SES, which on a dev env means a recipient domain outside `ALLOWED_EMAIL_DOMAINS` or a `DISABLED_EMAIL_TYPE` tag listing `INVITE_USERS` (`${CLAUDE_SKILL_DIR}/SKILL.md` → Flow step 2).
 - `status` `pending` with `userId` `NULL`: invited, sign-up still open.
 - `status` `active` with `userId` set: accepted; `userStatus` is the new user's status.
 - The invite API answers `"Invitation mail successfully sent."` whether or not a mail went out, so this query (or `emailsNotSent`) is the record of what was sent.

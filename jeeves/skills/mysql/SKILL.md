@@ -10,7 +10,7 @@ description: Query Jeeves MySQL dev/preprod/prod databases via the jsql wrapper 
 | dev-01…dev-20 | `dev-NN/<service>` | `<service>_NN`; backend `develop_NN` | `$JEEVES_SECRETS_DIR/develop-01.env` … `develop-20.env` | Succeed |
 | preprod | `preprod/preprod_<service>` | `preprod_<service>`; backend `preprod` | `$JEEVES_SECRETS_DIR/preprod.env` | Succeed — treat as real shared data |
 | development, qa, sandbox | `<env>/<database>` | full database name; list with `SHOW DATABASES` | `$JEEVES_SECRETS_DIR/development.env`, `qa.env`, `sandbox.env` | Succeed — shared |
-| prod | `prod/<service>` | `<service>`; backend `jeeves` (full list: "Default" table below) | `$JEEVES_SECRETS_DIR/prod.env` | Read-only: `jsql` runs `SELECT`, `SHOW`, `DESCRIBE`, `EXPLAIN` and `WITH`, and opens the session `READ ONLY` |
+| prod | `prod/<service>` | `<service>`; backend `jeeves` (full list: `${CLAUDE_SKILL_DIR}/references/databases.md`) | `$JEEVES_SECRETS_DIR/prod.env` | Read-only: `jsql` runs `SELECT`, `SHOW`, `DESCRIBE`, `EXPLAIN` and `WITH`, and opens the session `READ ONLY` |
 
 On `prod`, `jsql` exits with status 2 for any other statement, before it
 connects. On every other env the wrapper sends statements straight to MySQL.
@@ -31,13 +31,13 @@ holds every dev env's databases (`wallet_20`, …) plus stale unprefixed ones
 ## Setup and operations
 
 Credentials, first-time setup, the header colours, environment overrides and
-secret regeneration live in `references/setup.md` — read it when a secret
+secret regeneration live in `${CLAUDE_SKILL_DIR}/references/setup.md` — read it when a secret
 file is missing, the client fails to authenticate, or a tunnel is needed.
 
 ## Secret files
 
 Inspect a secret file by its key names only, and keep values out of output
-(aws-secrets, "Reporting secrets"):
+(Skill `jeeves:aws-secrets` → "Reporting results"):
 
 ```bash
 cut -d= -f1 "$JEEVES_SECRETS_DIR/develop-05.env"
@@ -108,111 +108,47 @@ jsql prod/aiservice 'SELECT ...' 2>/dev/null > result.tsv
 
 ## Selecting the service database
 
-Each env hosts one MySQL database **per service**, named `<service>_<envNum>`.
-On dev envs, name the service and the wrapper adds the number:
-
-```bash
-jsql dev-20/stablecoin 'SELECT ...'
-jsql dev-20/wallet 'SELECT ...'
-```
-
-**Default:** connect to the database matching the **active service repo**, per
-this table (dev and preprod confirmed with `SHOW DATABASES`; prod from the
-production DMS config; substitute the env number for `<n>`):
-
-| Service repo | dev-NN | preprod | prod |
-| --- | --- | --- | --- |
-| wallet-service | `wallet_<n>` | `preprod_wallet` | `wallet` |
-| stablecoin-service | `stablecoin_<n>` | `preprod_stablecoin` | confirm with `SHOW DATABASES` |
-| accounting-service | `accounting_<n>` | `preprod_accounting` | `accounting` |
-| backend / monolith ("jeeves") | `develop_<n>` | `preprod` | `jeeves` |
-| billpay-service | `billpay_<n>` | `preprod_billpay` | `billpay` |
-| cards-service | `cards_<n>` | `preprod_cards` | `cards` |
-| cashback-service | `cashback_<n>` | `preprod_cashback` | `cashback` |
-| lumen-engine | `lumen_<n>` | `preprod_lumen` | `lumen` |
-| ocr-service | `ocr_<n>` | `preprod_ocr` | `ocr` |
-| pricing-engine | `pricing_<n>` | `preprod_pricing` | `pricing` |
-| product-account-service | `product_account_<n>` | `preprod_product_account` | `product_account` |
-| public-api-service | `publicapi_<n>` | `preprod_publicapi` | confirm with `SHOW DATABASES` |
-| risk-service | `risk_<n>` | `preprod_risk` | confirm with `SHOW DATABASES` |
-| transactions-service | `transactions_<n>` | `preprod_transactions` | `transactions` |
-| underwriting-service | `underwriting_<n>` | `preprod_underwriting` | `underwriting` |
-| jeeves-ai | `aiservice_<n>` | `preprod_aiservice` | `aiservice` |
-| jumanji | `flows_<n>` | `preprod_flows` | `flows` |
-| rfi-agent-service | `rfi_agent_<n>` | `preprod_rfi_agent` | `rfi_agent` |
-
-**Determining the active repo in multi-root workspaces:**
-
-- The session often runs in a workspace with several repos mounted as working
-  directories (e.g. `wallet-service` + `public-api-service` + `stablecoin-service`).
-- Infer the active service from the files and task currently in play — which
-  repo the recent edits and discussion target.
-- Prefer that signal over the primary cwd, which is a weaker indicator in a
-  multi-root workspace.
-- Auto-default only when a single repo is unambiguously in play.
-
-**When ambiguous** (several repos in play and the target unclear, the repo name
-maps to no DB, or the user asks generically), ask via `AskUserQuestion`:
-
-1. **Workspace databases first** — one option per repo mounted as a working
-   directory, `<service>_<n>`. Put the active repo at the top, marked
-   Recommended.
-2. **Fill the remaining slots** — the dropdown holds 4 options, so use the
-   first 3 for workspace repos and reserve the 4th as an "Other DB" catch-all.
-3. **On "Other DB", switch to plain text** — print the remaining service
-   databases as a numbered list in a normal chat message and ask for a name or
-   number. A text turn has no option limit; a second dropdown would hit the
-   same 4-option cap.
-
-Example workspace (`wallet-service` + `public-api-service` + `stablecoin-service`),
-active = stablecoin: options → `stablecoin_<n>` (Recommended), `wallet_<n>`,
-`publicapi_<n>`, "Other DB".
-
-Discover databases on any env with:
-
-```bash
-jsql <env> 'SHOW DATABASES'
-```
-
-On preprod this lists every env's databases on the shared host; pick the
-`preprod`-prefixed one from the table above.
+Each env hosts one MySQL database per service. When the user names no
+database, read `${CLAUDE_SKILL_DIR}/references/databases.md`: the per-service
+default for each env, the active-repo inference for multi-root workspaces, and
+the `AskUserQuestion` flow when the target stays unclear.
 
 ## Building the query from documented schema
 
 ### Common lookups
 
-Check `references/common-lookups.md` first for any lookup request (OTP,
+Check `${CLAUDE_SKILL_DIR}/references/common-lookups.md` first for any lookup request (OTP,
 company, user, invites, exchange rate, feature flags, integrations): it maps
-each request to its table and schema note. Login OTP lookups run on dev and
-preprod only; on prod, decline and say the code reaches the user by email.
+each request to its table and schema note. For a login OTP, follow the prod
+rule in `${CLAUDE_SKILL_DIR}/references/schema/develop.md` → `multifactor_action_code`.
 
 ### Any other table
 
-Each service database has a schema-notes file at `references/schema/<service>.md`,
+Each service database has a schema-notes file at `${CLAUDE_SKILL_DIR}/references/schema/<service>.md`,
 named after the dev database prefix — the `<service>` in `jsql dev-NN/<service>`.
 One file per service covers its dev, preprod and prod databases.
-`references/schema/README.md` holds the one section template. The files so far:
+`${CLAUDE_SKILL_DIR}/references/schema/README.md` holds the one section template. The files so far:
 
 | File | Database |
 | --- | --- |
-| `references/schema/accounting.md` | `accounting_<n>` |
-| `references/schema/aiservice.md` | `aiservice_<n>` (jeeves-ai) |
-| `references/schema/billpay.md` | `billpay_<n>` |
-| `references/schema/develop.md` | backend `develop_<n>` |
-| `references/schema/product_account.md` | `product_account_<n>` |
-| `references/schema/stablecoin.md` | `stablecoin_<n>` |
-| `references/schema/transactions.md` | `transactions_<n>` (`ut_transactions` columns) |
-| `references/schema/wallet.md` | `wallet_<n>` |
+| `${CLAUDE_SKILL_DIR}/references/schema/accounting.md` | `accounting_<n>` |
+| `${CLAUDE_SKILL_DIR}/references/schema/aiservice.md` | `aiservice_<n>` (jeeves-ai) |
+| `${CLAUDE_SKILL_DIR}/references/schema/billpay.md` | `billpay_<n>` |
+| `${CLAUDE_SKILL_DIR}/references/schema/develop.md` | backend `develop_<n>` |
+| `${CLAUDE_SKILL_DIR}/references/schema/product_account.md` | `product_account_<n>` |
+| `${CLAUDE_SKILL_DIR}/references/schema/stablecoin.md` | `stablecoin_<n>` |
+| `${CLAUDE_SKILL_DIR}/references/schema/transactions.md` | `transactions_<n>` (`ut_transactions` columns) |
+| `${CLAUDE_SKILL_DIR}/references/schema/wallet.md` | `wallet_<n>` |
 
-Read and write these notes (and `references/common-lookups.md`,
-`references/cross-service-links.md`) following `${CLAUDE_PLUGIN_ROOT}/references/write-back.md`.
+Read and write these notes (and `${CLAUDE_SKILL_DIR}/references/common-lookups.md`,
+`${CLAUDE_SKILL_DIR}/references/cross-service-links.md`) following `${CLAUDE_PLUGIN_ROOT}/references/write-back.md`.
 Before writing a query against a table:
 
 1. Read the schema note first. If it documents the table —
    columns, types, enum values, date/timestamp format, notable FKs — build the
    query straight from that.
-2. If the file doesn't exist yet, or the table isn't documented there, discover
-   it directly:
+2. When the file or the table's section is missing, discover the table
+   directly:
 
    ```bash
    jsql <env>/<service> 'SHOW TABLES'
@@ -227,35 +163,35 @@ Before writing a query against a table:
 3. **Write the schema note in this same turn, before reporting results.** Any
    turn that ran `SHOW TABLES`, `DESCRIBE` or `SELECT DISTINCT` to learn a
    table ends with that table documented in
-   `references/schema/<service>.md` (create the file if new). Append a
-   section in the shape `references/schema/README.md` gives.
+   `${CLAUDE_SKILL_DIR}/references/schema/<service>.md` (create the file if new). Append a
+   section in the shape `${CLAUDE_SKILL_DIR}/references/schema/README.md` gives.
 
    Document the columns the query used plus any enum values and join keys
    seen; the full `DESCRIBE` output is optional. When the request described
    the task rather than naming the table (e.g. "get the OTP for this user"
    led to `multifactor_action_code`), ask via `AskUserQuestion` whether to add
-   it to `references/common-lookups.md`. Show the proposed row in the question
+   it to `${CLAUDE_SKILL_DIR}/references/common-lookups.md`. Show the proposed row in the question
    (request described by the table's subject rather than the user's exact
    wording — name the entity, the likely synonyms and the questions it
    answers, e.g. "Accounting integrations / connections (QBO, Xero, NetSuite)
    — which companies have one, their status"; plus database and table) with options
    **Add to Common lookups** (Recommended) and **Skip**. On Add, write the row
-   into `references/common-lookups.md` in this same turn. The schema note itself is written either way.
+   into `${CLAUDE_SKILL_DIR}/references/common-lookups.md` in this same turn. The schema note itself is written either way.
 
 Each table then only has to be discovered once: later queries read the note
 instead of re-running `DESCRIBE`/`SELECT DISTINCT`.
 
 When a task needs data correlated across two service databases (e.g. a
 stablecoin deposit and the wallet top-up it produced), check
-`references/cross-service-links.md` first — read it before guessing which
+`${CLAUDE_SKILL_DIR}/references/cross-service-links.md` first — read it before guessing which
 columns line up, and append a new section the first time a cross-service query
 is worked out.
 
 ## Reporting results
 
-Answer with the query's outcome and nothing else. "Connect to dev-07" wants the
-connection confirmed, not a database inventory, a syntax reminder and a "what
-next?" — the user reads these in a terminal, and every extra line costs context.
+Answer with the query's outcome and stop: "Connect to dev-07" wants the
+connection confirmed and nothing more. The user reads these in a terminal, and
+every extra line costs context.
 
 - Give the rows, the count, or the one fact asked for.
 - Add a caveat only when it changes what the user would do next (an empty

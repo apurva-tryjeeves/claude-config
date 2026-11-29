@@ -15,16 +15,78 @@ the release's date and duplicate the `(template)` child found there.
 Check this table first for the release month. When its row is present, fetch
 that page ID directly. When it is absent, resolve it by fetching the quarter
 page (or the Releases root) and following the `<Month> <Year> Releases` child,
-then record the row (see the skill's "Record what you resolve").
+then record the row (see [Record what you resolve](#record-what-you-resolve)).
 
 | Month | Month page ID | Quarter page ID | `(template)` child ID |
 |---|---|---|---|
 | September 2026 | `3c31edd5ce8c80559cb1c9fe9afaf471` | `3881edd5ce8c80bdae2ad2be6c7d91fc` | `3df1edd5ce8c800483f3c8fdd0a64eaa` |
 | November 2026 | `3eb1edd5ce8c8021acc2c66cb0c7ca26` | `3c31edd5ce8c802399ffc8dc0171812c` | `3eb1edd5ce8c80a791edca1f9098eee2` |
 
-The `(template)` child is re-created per month, so confirm the ID in the table
-still resolves to a `(template)` page before duplicating it, and refresh the
-row when a month ships a new one.
+## Create the page
+
+### Confirm before filling in people and dates
+
+Show the user these values, then wait for the user's yes before creating the
+page:
+
+- The page date and release type (weekly release vs hotfix) — these set the
+  title.
+- The release captain, and the co-captain when there is one.
+- The repos in the release. For a hotfix these also name the page, e.g.
+  `17-Sep-2026 - Hotfix Release (accounting, jeeves-web)`. The title, the
+  Tickets table and the deployment-status table name this same set of repos;
+  the [fill guide](#fill-guide) says how each repo's status cell starts.
+- The tickets: developer, POD, pull-request link, repo, and QA owner per row.
+
+Carry over every other default from this file as-is — the Pre-Prod
+environment block, the UTV callout, the full repository list.
+
+### Record what you resolve
+
+The month page IDs, Notion user IDs, and POD names in this file grow with use.
+Check this file before resolving anything live, and record a newly confirmed
+month page, user ID, or POD name here in the same turn, following
+`${CLAUDE_PLUGIN_ROOT}/references/write-back.md`.
+
+### Duplicate the template
+
+Duplicate the live `(template)` page. It carries the fixtures that survive
+only as native Notion blocks: header-column tables, fixed column widths,
+callout background colours, and the embed block.
+
+1. Resolve the month page from the [month-ID table](#month-page-ids), fetch it
+   with `notion-fetch`, and scan its children for a page with this release's
+   date (and, for a hotfix, the same service) — someone else shipping that day
+   may have created it. When one exists, show the user its title and URL, then
+   wait for the user's choice of which page the release runs on.
+2. Otherwise take the `(template)` child. The `(template)` child is renamed
+   into a real release page each month, so confirm the stored ID still
+   resolves to a page whose title ends in `(template)`. When it has moved,
+   use the live `(template)` child on the month page and refresh the row.
+   Record a month resolved live the same way.
+3. Duplicate it with `notion-duplicate-page`. Duplication finishes
+   asynchronously, so re-fetch the new page until its content is present
+   before editing it.
+4. Rename it to the real page title with `notion-update-page` /
+   `update_properties`, following [Page naming](#page-naming).
+5. Fill in the values with `notion-update-page` / `update_content`, using
+   `old_str`/`new_str` pairs scoped tightly enough to match once. Empty the
+   Release Info › QA cell, which the template pre-fills with mentions — release
+   pages carry no default QA.
+
+### Build from the fallback body
+
+When the month page has no `(template)` child, build the page from the
+[fallback body](#fallback-body):
+
+- Read the `notion://docs/enhanced-markdown-spec` resource — it is the spec
+  for the Notion-flavored markdown the body uses, including the
+  `<mention-user url="user://UUID"/>` syntax the `@`-mentions need.
+- Create the page with `notion-create-pages`, passing the month page's
+  `page_id` as the parent.
+- Tell the release captain that column widths and the Release Info table's
+  header-column layout arrive at Notion defaults, so they can set those by
+  hand or seed a `(template)` child for next month.
 
 ## Page naming
 
@@ -63,7 +125,7 @@ For a hotfix touching several repos:
 | Deployment status table | One row per repository, pre-seeded with the full list from the [fallback body](#fallback-body). At creation, set every repo named in the Tickets table to `PENDING` on an orange background and leave every other row blank; move each to `RELEASED` on a green background as it deploys |
 | Deployment instructions | Left empty unless the release needs manual steps |
 | SCRIPT TO BE EXECUTED POST DEPLOY | An empty `javascript` code block, filled when a post-deploy script is needed |
-| SECRETS TO BE ADDED | The ⚠️ secrets callout from the [fallback body](#fallback-body), then bullets naming each secret. Put a Keeper reference here, never a secret value |
+| SECRETS TO BE ADDED | The ⚠️ secrets callout from the [fallback body](#fallback-body), then bullets naming each secret. Put a Keeper reference here in place of each secret value |
 
 ## Tickets table row
 
@@ -76,8 +138,8 @@ For a hotfix touching several repos:
 | QA owner on Pre Prod | `@`-mention of the QA owner; on a hotfix this is commonly the developer themself |
 | Notes | Left blank at creation. The release captain fills it during testing when there is something to record, such as the dev env the change was verified on (`Dev-11`, `Tested on dev-03`) |
 
-One row per ticket, and a ticket touching two repos gets one row per repo
-rather than two repos stacked in one cell. Unused rows from the template can
+One row per ticket, and a ticket touching two repos gets one row per repo,
+one repo per cell. Unused rows from the template can
 stay in place — they read as blank.
 
 ### Ticket cells
@@ -98,15 +160,15 @@ Reading the page back with `notion-fetch` returns each of these cells as:
 That URL is the object instance's own block address inside the release page,
 not the pull-request URL — so a fetch confirms a PR is linked in that row
 without revealing which one. When the actual PR URLs are needed, collect them
-from the release captain or from GitHub rather than from the page.
+from the release captain or from GitHub.
 
 ## Defaults to carry over
 
 ### Notion user IDs
 
 Lookup for the per-ticket "QA owner on Pre Prod" mention. Record a new person
-the first time their ID is resolved (see the skill's "Record what you
-resolve").
+the first time their ID is resolved (see [Record what you
+resolve](#record-what-you-resolve)).
 
 | Name | Email | Notion user ID |
 |---|---|---|
@@ -118,7 +180,7 @@ resolve").
 ### Release captains
 
 Resolve an unlisted captain with `notion-get-users`, then record their row (see
-the skill's "Record what you resolve").
+[Record what you resolve](#record-what-you-resolve)).
 
 | Name | Email | Notion user ID |
 |---|---|---|
@@ -127,8 +189,8 @@ the skill's "Record what you resolve").
 ### POD names
 
 Seen so far: `Money`, `Megapod`, `Payments`, `Wallet`. Record each new POD the
-first time it appears in a Tickets table (see the skill's "Record what you
-resolve").
+first time it appears in a Tickets table (see [Record what you
+resolve](#record-what-you-resolve)).
 
 ### Pre-Prod environment
 
@@ -158,7 +220,7 @@ The first six rows (`backend`, `frontend`, `cms`, `payment-transfer-service`,
 
 ## Fallback body
 
-Use this only when the month page carries no `(template)` child. It reproduces
+Use this when the month page has no `(template)` child. It reproduces
 every section in order; the Release Info table arrives as a plain two-column
 table rather than Notion's header-column layout, and column widths come out at
 Notion's defaults.
@@ -171,7 +233,7 @@ Notion's defaults.
 | Release captain | <mention-user url="user://CAPTAIN-UUID"/> |
 | Devops | |
 | QA | |
-| Release Status | NEXT WEEK |
+| Release Status | <NEXT WEEK / IN PROGRESS> |
 | | |
 | Environment | `Pre-Prod:`<br>API: [http://preprod.test.jeev.es/](http://preprod.test.jeev.es/)<br>Frontend: [https://preprod.dev.tryjeeves.com/client/web/login](https://preprod.dev.tryjeeves.com/client/web/login)<br>CMS: [http://admin-preprod.dev.jeeves.vpn/](http://admin-preprod.dev.jeeves.vpn/) |
 | Release Playbook | |

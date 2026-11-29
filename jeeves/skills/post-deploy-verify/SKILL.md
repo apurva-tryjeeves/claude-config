@@ -6,12 +6,12 @@ description: Verify a change after it is deployed to a Jeeves dev or preprod env
 # Post-Deploy Verification (JeevesInc)
 
 Confirm a freshly deployed change behaves correctly in a real environment, and
-fix it where it doesn't.
+fix what it gets wrong.
 
 | Env | DB access | Logs | Writes |
 | --- | --- | --- | --- |
 | dev-01…dev-20 | `jsql dev-NN/<service> '<sql>'` | `mcp__opensearch-dev__*` | Succeed |
-| preprod | `jsql preprod/<database> '<sql>'` | `mcp__opensearch-dev__*` | Succeed — shared data, confirm first |
+| preprod | `jsql preprod/preprod_<service> '<sql>'` | `mcp__opensearch-dev__*` | Succeed — shared data, confirm first |
 
 **Hand-off:** this skill covers the "I just deployed it, does it work?" pass.
 For a per-ticket background
@@ -38,7 +38,7 @@ this skill's procedure.
    Airwallex, Routefusion, STP, Bexs, Dlocal), accounting (Codat) — and
    confirm the list with the user.
 3. **Inspect the data** the flow produced in that env's databases. When the
-   flow has not run yet, run it first (trigger the API call, webhook or job the
+   flow is still to run, run it first (trigger the API call, webhook or job the
    change affects) so the data and logs exist:
    ```bash
    jsql dev-20/wallet '<SELECT ...>'
@@ -47,10 +47,8 @@ this skill's procedure.
 4. **Search the dev logs** with `mcp__opensearch-dev__*` for the flow's ids and
    errors, using the same `match_phrase` and trace-id patterns as prod.
 5. **Fix and verify.** Fix what the run exposed, add or update the test cases
-   covering it, and run the suite:
-   ```bash
-   NODE_ENV=test npx jest <path>
-   ```
+   covering it, and run the repo's test command from
+   `${CLAUDE_PLUGIN_ROOT}/references/repo-dev-setup.md`.
 6. **Commit when the user asks**, following the `jeeves:git-preferences` skill for message format and the
    co-author trailer. Push when the user asks, then follow that skill's
    `references/pr-pollers.md` → "Checks poller" for CI.
@@ -58,7 +56,7 @@ this skill's procedure.
 ## Reporting results
 
 Icons, linking and value-rendering vocabulary live in the shared
-`${CLAUDE_PLUGIN_ROOT}/references/output-style.md` — follow it rather than inventing a format.
+`${CLAUDE_PLUGIN_ROOT}/references/output-style.md`; follow it for every format choice.
 
 - **Verdict line first** — icon, what was verified, and the environment:
   `✅ deposit → wallet top-up verified on dev-20`.

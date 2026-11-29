@@ -65,7 +65,7 @@ A channel's config id is the last path segment of its channel-details URL:
 | `slack-cat-ops` | `JUIK640BAvEjoJNCY-mL` |
 
 Put the config id in the action's `destination_id`. When you wire a channel this
-table does not list, record its row in this file, following `references/write-back.md` at the plugin root.
+table does not list, record its row in this file, following `${CLAUDE_PLUGIN_ROOT}/references/write-back.md`.
 
 ## Deep-link an alert into Discover
 

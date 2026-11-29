@@ -12,7 +12,7 @@ of what's in the reference file.
 
 Read `repo-team-project-map.md` and, after the user confirms a repo's
 team/project (via `AskUserQuestion` or otherwise), add or update that repo's
-row in it, following `references/write-back.md` at the plugin root.
+row in it, following `${CLAUDE_PLUGIN_ROOT}/references/write-back.md`.
 
 For anything not already covered by the reference file, fetch the real
 options first, then ask with `AskUserQuestion` so the user picks from what
@@ -32,21 +32,18 @@ from a past run of this skill.
   doesn't narrow well (multiple plausible teams, or none), skip
   `AskUserQuestion` and instead print the full team list as a table in chat,
   asking the user to name the one they mean.
-- **Project**: check the reference file for the repo first. If it lists a
-  known project, confirm it's still what the user wants (a repo can move to
-  a new project over time) rather than silently reusing a stale entry. If
-  the repo isn't in the reference file yet, fetch active initiatives with
-  `mcp__linear__list_projects` (`team: <team>, state: "started"`) — a single
-  active team can easily have
-  10-30+ open projects, so narrow the list before `AskUserQuestion`: use `query` with a keyword from the ticket title/description,
-  or filter the fetched list yourself by relevance, down to ≤3 real
-  candidates, then ask via `AskUserQuestion` with those plus a "No project"
-  option (4 options in all) — confirm the match with the user rather than taking the top result
-  silently, and fetch a fresh project list for each new ticket in the
-  session. When narrowing still leaves more than 4 plausible matches (or
-  nothing narrows well), fall back to printing the full project list as a
-  table in chat and asking the user to name or number their pick, rather
-  than truncating the options silently.
+- **Project**: confirm the pick with the user every time, since a repo can
+  move to a new project over time. Build the candidates, then ask:
+  1. **Candidates.** When the repo has a row in the reference file, take its
+     projects. Otherwise fetch active projects fresh with
+     `mcp__linear__list_projects` (`team: <team>, state: "started"`, plus
+     `query` with a keyword from the ticket title); a team can have 10–30+.
+  2. **Shortlist.** Narrow by the ticket's keywords to at most 4, the
+     `(current)` project first, and ask via `AskUserQuestion`. "No project"
+     and any other name stay reachable through the automatic "Other" option.
+  3. **Fallback.** When more than 4 remain plausible, or nothing narrows
+     well, print them as a numbered list in chat, current first, and ask the
+     user to reply with a number or name.
 - **Estimate** (story points): this workspace uses a points scale (`1`, `2`,
   `3`, `5`, `8`, …), not a time estimate. Ask via `AskUserQuestion` with
   `1`, `2`, `3`, `5` as the four options — the automatic "Other" covers `8`,

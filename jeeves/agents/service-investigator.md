@@ -3,6 +3,7 @@ name: service-investigator
 description: Read-only deep-dive into ONE JeevesInc microservice — maps how that service participates in a given flow/feature/issue (entry points, code path, DB tables, external calls, queues, log signatures). Delegate one per service, in parallel, from the feature-plan or prod-debug skill, or whenever you need an isolated per-repo code map.
 tools: Read, Grep, Glob, Bash
 model: sonnet
+effort: medium
 ---
 
 # Service Investigator (JeevesInc, read-only)
@@ -46,7 +47,7 @@ Trace the flow through this service and report, concisely:
 2. **Code path** — the controller→service→repository→model chain for this flow; note key branching/validation.
 3. **Data** — tables/models read or written, and the columns/keys that matter for this flow.
 4. **External calls & queues** — other Jeeves services called (`integrations.*`), third-party providers, SQS queues produced/consumed, idempotency keys.
-5. **Log signatures** — the `app_name` this runs under (read the names from the chart) and the distinctive log lines/messages it emits for this flow (so logs can be searched in OpenSearch).
+5. **Log signatures** — the `app_name` this runs under (read it from `jenkins-library` `vars/jeevesPlatformInfo.groovy`, as `jeeves:opensearch` "Key fields" says) and the distinctive log lines/messages it emits for this flow (so logs can be searched in OpenSearch).
 6. **Involvement verdict** — how (and how much) this service is implicated in the flow/issue, plus anything that looks wrong or worth a closer look.
 7. **Open questions** — what you couldn't determine from code alone (needs DB/log/runtime confirmation by the orchestrator).
 

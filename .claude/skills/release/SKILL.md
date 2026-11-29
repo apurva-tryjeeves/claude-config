@@ -1,13 +1,12 @@
 ---
 name: release
-description: Ship a change in this repo to everyone's jeeves plugin — branch, bump the plugin version, commit, open the PR, squash-merge it, delete the branch and update the jeeves-local marketplace. Trigger on "release", "ship this", "open the PR" or "publish the plugin" in claude-config.
+description: Ship a change in this repo to everyone's jeeves plugin — branch, bump the plugin version, commit, open the PR, squash-merge it after the user's yes (at once into a `feature*` base), delete the branch and update the jeeves-local marketplace. Trigger on "release", "ship this", "open the PR" or "publish the plugin" in claude-config.
 ---
 
 # Release a claude-config change
 
 Takes uncommitted edits in this repo to a merged PR on `master` and a refreshed
-`jeeves` plugin. Squash-merge and branch deletion run as soon as the PR is
-open; the user's "release" is the approval.
+`jeeves` plugin. The merge gate in step 6 depends on the PR's base branch.
 
 ## Steps
 
@@ -24,7 +23,9 @@ open; the user's "release" is the approval.
    that belong to this change, by path. Leave unrelated edits (e.g. a
    skill's write-back to `jeeves/skills/mysql/references/schema/`) in the
    working tree and name them in the report. When it's unclear which files
-   belong, ask with one `AskUserQuestion`.
+   belong, narrow to the candidates first: up to 4, ask with one
+   `AskUserQuestion`; past 4, print them as a numbered list and ask the user
+   to reply with the numbers to include.
 
 3. **Bump the version** when any staged file is under `jeeves/`: raise the
    patch number of `version` in `jeeves/.claude-plugin/plugin.json`
@@ -50,15 +51,23 @@ open; the user's "release" is the approval.
    - `## ❗ Problem`: one bullet per fact.
    - `## 🛠️ Solution`: a `| File | Change |` table, then bullets for
      cross-cutting notes and `Plugin version x.y.z.`
-   - `## 🧪 How to test`: `- [x]` checks that were run.
+   - `## 🧪 How to test`: `### 🤖 Automated` with `- [x]` checks that were
+     run, and `### 🧑‍🔬 Manual` with `- [ ]` steps when any are left.
    - The session's PR attribution line.
 
-6. **Squash-merge and delete the branch:**
+6. **Squash-merge and delete the branch**, gated by the PR's base:
+
+   | Base | Merge |
+   |---|---|
+   | `feature*` | Merge right away |
+   | `main`, `master`, `development` | Show the PR link and title, then merge after the user says yes in this turn. A user message that already says to merge (e.g. "fix and push pr merge squash delete branch") is that yes. |
+
    ```bash
    gh pr merge <number> --squash --delete-branch
    ```
-   When the merge is blocked (failing check, conflict), stop and report the
-   reason with the PR link.
+   Before that yes, stop here and report the open PR; continue from this
+   step on the yes. When the merge is blocked (failing
+   check, conflict), stop and report the reason with the PR link.
 
 7. **Return to `master`** with the merged commit:
    ```bash
@@ -78,7 +87,7 @@ open; the user's "release" is the approval.
    2. Update every local install, run in the background (about 2 minutes for
       50 projects):
       ```bash
-      python3 .claude/skills/release/scripts/update_local_installs.py
+      python3 "${CLAUDE_SKILL_DIR}/scripts/update_local_installs.py"
       ```
       It runs `claude plugin update --scope local` inside each project and
       uninstalls the plugin from projects whose folder is gone. Pass
@@ -94,7 +103,7 @@ Report as a table with one row per item, then one **TL;DR** line:
 
 | Item | Result |
 |---|---|
-| PR | merged PR link and its squash commit on `master` |
+| PR | merged PR link and its squash commit on `master`, or the open PR link awaiting the user's yes |
 | Version | old → new |
 | Uncommitted | files left out, or "none" |
 | Plugin installs | counts updated / removed / failed |

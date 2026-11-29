@@ -32,13 +32,15 @@ aws sts get-caller-identity --profile jeeves_dev --region us-east-2
 Before any `/production/` fetch, name the secret and the key, then wait for the
 user's yes.
 
-## Reporting secrets
+## Reporting results
 
-List a secret's key names, and extract a single key's value only when the task
-needs that value. Show the user key names and paths only;
-when a value has to reach a command, pass it through a variable or a pipe so it
-stays out of the transcript.
+- Answer with the secret path and the key names asked for, then stop; leave out
+  the commands run.
+- List a secret's key names, and extract a single key's value only when the
+  task needs that value.
+- Show the user key names and paths. When a value has to reach a command, pass
+  it through a variable or a pipe so it stays out of the transcript.
 
 ## Secrets Manager
 
-Path conventions (env-type shapes, the service-name → secret-name mapping, known deviations, and the fetch/list commands) live in `references/secrets-manager.md` — read it before looking up or guessing a secret path.
+Path conventions (env-type shapes, the service-name → secret-name mapping, known deviations, and the fetch/list commands) live in `${CLAUDE_SKILL_DIR}/references/secrets-manager.md` — read it before looking up or guessing a secret path.

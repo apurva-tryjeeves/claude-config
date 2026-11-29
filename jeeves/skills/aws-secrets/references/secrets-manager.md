@@ -1,8 +1,8 @@
 # Secrets Manager — path conventions
 
-Grows with use: whenever a lookup confirms a new service's `service-dir`/`secret-leaf` pair, a new environment-type shape, or a deviation from the standard pattern, record it in this file, following `references/write-back.md` at the plugin root.
+Grows with use: whenever a lookup confirms a new service's `service-dir`/`secret-leaf` pair, a new environment-type shape, or a deviation from the standard pattern, record it in this file, following `${CLAUDE_PLUGIN_ROOT}/references/write-back.md`.
 
-Every secret path has the shape `/{env}/{service-dir}/{secret-leaf}`. `service-dir` and `secret-leaf` are fixed per service and identical across every environment type — only `{env}` changes. Confirmed by listing all ~1484 secrets (`aws secretsmanager list-secrets`) and diffing the `/shared/`, `/develop-20/`, `/preprod/`, and `/qa/` prefixes: the same `service-dir/secret-leaf` pairs appear under each.
+Every secret path has the shape `/{env}/{service-dir}/{secret-leaf}`. `service-dir` and `secret-leaf` are fixed per service and identical across every environment type — only `{env}` changes.
 
 ## Environment-type convention
 
@@ -96,7 +96,12 @@ VALUE=$(aws --profile jeeves_dev --region us-east-2 secretsmanager get-secret-va
 printf '%s' "$VALUE" | <command that reads the value on stdin>
 ```
 
-For production, use `--profile jeeves_prod_releasemanager --region us-east-1` and a `/production/` path.
+For production, use `--profile jeeves_prod_releasemanager --region us-east-1` and a `/production/` path, after naming the secret and key and getting the user's yes (`${CLAUDE_SKILL_DIR}/SKILL.md` → "Production secrets"). List a production secret's key names with:
+
+```bash
+aws --profile jeeves_prod_releasemanager --region us-east-1 secretsmanager get-secret-value \
+  --secret-id /production/<service-dir>/<secret-leaf> --query SecretString --output text | jq 'keys'
+```
 
 List every secret (paginates automatically, ~1484 total as of last check):
 

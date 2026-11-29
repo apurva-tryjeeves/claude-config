@@ -85,6 +85,6 @@ gh pr review <number> --approve
 
 ## Revision rounds
 
-Jaidev gets 3 attempts per PR, and each review round uses one — a SonarCloud
-finding counts as a round. When the third still falls short, stop and hand
-the ticket to the user.
+We start at most 3 review rounds per PR; CI-failure revisions count
+separately. The full stop rule is in `references/jaidev-reference.md`
+At a glance → PR revision rounds.

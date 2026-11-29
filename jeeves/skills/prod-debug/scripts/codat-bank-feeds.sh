@@ -2,14 +2,15 @@
 # Debug and remap Codat bank feeds (Xero) for one Codat company and connection.
 #
 # Usage:
-#   codat-bank-feeds.sh read  <companyId> <connectionId> [pushOperationKey]
-#   codat-bank-feeds.sh remap <companyId> <connectionId> --map <sourceId> <targetId> <feedStartDate> [--map ...] [--yes]
+#   codat-bank-feeds.sh read  <codatCompanyId> <connectionId> [pushOperationKey]
+#   codat-bank-feeds.sh remap <codatCompanyId> <connectionId> --map <sourceId> <targetId> <feedStartDate> [--map ...] [--yes]
 #
 #   read   Runs every read-only GET and saves each response as JSON.
 #   remap  Posts one bank-feed mapping per --map (this writes to Codat), then polls until each is connected.
 #
 # Arguments:
-#   companyId, connectionId  Codat ids: accounting.integration.externalCompanyId and .connectionId.
+#   codatCompanyId           Codat company id = accounting.integration.externalCompanyId.
+#   connectionId             Codat connection id = accounting.integration.connectionId.
 #   sourceId                 Codat source account id = accounting.bank_feeds_account.id.
 #   targetId                 Xero bank account id = accounting.account.externalAccountId.
 #   feedStartDate            YYYY-MM-DDTHH:MM:SS in UTC. Use the time of the last line already in Xero
@@ -23,7 +24,7 @@
 # ${JEEVES_REPOS_DIR:-$HOME/github/JeevesInc}/.dev/drafts/codat-logs. It holds customer bank data.
 #
 # Example:
-#   codat-bank-feeds.sh remap <companyId> <connectionId> --map <sourceId> <targetId> <YYYY-MM-DDTHH:MM:SS>
+#   codat-bank-feeds.sh remap <codatCompanyId> <connectionId> --map <sourceId> <targetId> <YYYY-MM-DDTHH:MM:SS>
 
 set -euo pipefail
 
