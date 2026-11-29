@@ -2,7 +2,7 @@
 
 One row per env where `invite-dev-company-user` has run end to end with the
 shared `jeeves-cms-dev` login. For an env with no row yet, run the flow, then
-add its row in the same turn, in this file, following `references/write-back.md` at the plugin root. When an env needs a login of its own, store it as
+add its row in the same turn, in this file, following `${CLAUDE_PLUGIN_ROOT}/references/write-back.md`. When an env needs a login of its own, store it as
 the Keychain item `jeeves-cms-<env>` and name that item in the row.
 
 | Env | Keychain item | Last confirmed | Proof |
@@ -17,4 +17,4 @@ update the row in the same turn the value or a delivery result changes.
 
 | Env | `ALLOWED_EMAIL_DOMAINS` | Set in | Confirmed |
 | --- | --- | --- | --- |
-| `develop-16` | `@conexa.ai` | `/develop-16/notification-service/notification-secrets` | 12 Nov 2026 · invite 44 to `rodrigo@conexa.ai` sent (SES 200) |
+| `develop-16` | `@conexa.ai` | `/develop-16/notification-service/notification-secrets` | 12 Nov 2026 · invite 44 sent (SES 200) |

@@ -84,9 +84,9 @@ Split the content across the three posts in `references/jaidev-reference.md`
 - Draft the plan feedback's long code blocks now, with the names comment.
 - Put code in plain fenced blocks and keep every section expanded, without
   `+++` collapsibles.
-- Open each section of the names comment with a `## <emoji>` header, and end
-  it with a line that sends questions to the replies under the
-  `@jaidev start` comment.
+- Give the names comment the section headers in `SKILL.md` Rules, and end it
+  with a line that sends questions to the replies under the `@jaidev start`
+  comment.
 
 ## Post
 

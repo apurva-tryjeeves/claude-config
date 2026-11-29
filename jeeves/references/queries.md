@@ -1,7 +1,7 @@
 # Reusable queries
 
 Shared across the `jeeves:prod-debug`, `jeeves:post-deploy-verify`,
-`jeeves:feature-plan` and `jeeves:trace-tx` skills. The user grows this over time. When they share a SQL query or an OpenSearch search string, append it to this file under the right section with a one-line "when to use" note, following `references/write-back.md` at the plugin root. Keep entries copy-pasteable.
+`jeeves:feature-plan` and `jeeves:trace-tx` skills. The user grows this over time. When they share a SQL query or an OpenSearch search string, append it to this file under the right section with a one-line "when to use" note, following `${CLAUDE_PLUGIN_ROOT}/references/write-back.md`. Keep entries copy-pasteable.
 
 ## SQL — production (`jsql prod/<database> '<sql>'`, read-only)
 <!-- e.g.

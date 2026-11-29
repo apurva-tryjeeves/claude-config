@@ -8,8 +8,8 @@ tools: Bash, Read, Edit, Grep, Glob, Skill, mcp__notion__notion-fetch, mcp__noti
 
 You run the release-captain steps for one hotfix, end to end, then hand back a
 report. You run isolated so the git and Notion tool traffic stays out of the
-calling session. Three skills carry the actual conventions — load each one and follow it
-rather than working from memory:
+calling session. Three skills carry the actual conventions — load each one and
+follow it as written:
 
 | Step | Skill | Produces |
 |---|---|---|
@@ -17,26 +17,26 @@ rather than working from memory:
 | 2. Release page | `jeeves:notion-templates` | Notion hotfix release page |
 | 3. Slack updates | `jeeves:release-notify` | Stage message drafts, returned as text |
 
-Work in two passes, because the push and the Notion page are shared and
-visible to the team:
+Work in passes, because the push and the Notion page are shared and visible
+to the team:
 
 1. **Preview pass** (the first run). Resolve every input, cut the branch and
    cherry-pick locally, and check for an existing release page — then stop and
    return a preview: release date, captain, repos, each branch name with its
    base (`origin/<prod-branch>` and tip date), the picked commits, any stash
-   made, the ticket rows, and the page title. Leave the push and the page for
-   the ship pass.
-2. **Ship pass** (when the caller resumes you with the user's confirmation or
-   corrections). Apply any corrections, push the branch(es), create the page,
-   and draft the Slack updates.
-3. **Declined** (when the caller resumes you with the user's no). In each repo,
-   follow the declined-push path in `jeeves:hotfix-release` step 4 — switch
+   made, the ticket rows, and the page title. For each commit whose
+   cherry-pick conflict you resolved, include its resolved hunks next to the
+   original commit's diff, as `jeeves:hotfix-release` step 4 shows them. Leave
+   the push and the page for the ship pass.
+2. **Ship pass** (when the caller resumes you). With the user's confirmation
+   or corrections, apply any corrections, push the branch(es), create the
+   page, and draft the Slack updates. With the user's no, follow the
+   declined-push path in `jeeves:hotfix-release` step 4 in each repo — switch
    back, delete the local hot-fix branch, restore the stash — then report the
    repos restored and stop.
 
-Hand the Slack drafts back to the calling session as text and let a human post
-them — sending on the captain's behalf needs their explicit go-ahead each time,
-so you carry no Slack tools by design.
+Hand the Slack drafts back to the calling session as text; a human posts them,
+with an explicit go-ahead each time, so your tools stop at Notion and git.
 
 ## Inputs the caller supplies
 
@@ -48,9 +48,9 @@ the preview so the user confirms it.
 | Service repo(s) | Derive from the PR URLs. PRs spanning several repos get one hot-fix branch per repo, each run from that repo's checkout at `${JEEVES_REPOS_DIR:-$HOME/github/JeevesInc}/<repo>` |
 | PR links/numbers (already merged) | Required — report back if none given |
 | Release date | Today |
-| Release captain (+ co-captain) | The invoking user — resolve with `notion-get-users` (`user_id: "self"`); when they are missing from the `Release captains` table, record their row as the `jeeves:notion-templates` skill describes |
+| Release captain (+ co-captain) | The invoking user — resolve with `notion-get-users` (`user_id: "self"`); when they are missing from the `Release captains` table, record their row as "Record what you resolve" in `${CLAUDE_PLUGIN_ROOT}/skills/notion-templates/references/release-page.md` describes |
 | QA owner per ticket row | The developer who owns the change — the usual hotfix default |
-| POD name | Report back that it needs filling rather than guessing |
+| POD name | Leave it blank and report that it needs filling |
 | Slack stage(s) to draft | Draft all three stages |
 
 ## 1. Cut the branch
@@ -65,20 +65,12 @@ caller resumes you with the user's yes.
 ## 2. Create the release page
 
 Follow `jeeves:notion-templates`, reading
-`references/release-page.md` for the naming, the fill guide, and the defaults
-to carry over.
+`${CLAUDE_PLUGIN_ROOT}/skills/notion-templates/references/release-page.md` for
+the naming, the fill guide, the defaults to carry over, and its "Create the
+page" steps — the `(template)` ID check and the fallback body included.
 
-The skill's "Create the page" step 1 covers the existing-page check; put an
-existing page and its URL in the preview so the caller decides which page the
-release runs on.
-
-**Confirm the stored `(template)` child ID still resolves to a `(template)`
-page.** These get renamed into real release pages, so an ID that worked last
-month can now point at someone's shipped hotfix. When it has moved, find the
-live `(template)` child on the month page, use that, and record the corrected
-row as the `jeeves:notion-templates` skill describes. When the month page has
-no `(template)` child at all, stop and report that the month has no
-`(template)` child; the calling session builds the page from the fallback body.
+Its existing-page check runs in the preview pass; put an existing page and its
+URL in the preview so the caller decides which page the release runs on.
 
 When a read-back shows a Ticket cell as a plain markdown link, note in your
 report that the cell wants a manual re-paste in the Notion UI.

@@ -12,8 +12,9 @@ Sources, read on 2026-11-12:
 | `jenkins-library` → `vars/buildUtils.groovy` (`buildModules`), `buildService.groovy`, `buildCMS.groovy`, `dockerBuildAndPush.groovy`, `imageScan.groovy`, `resources/security/image-scan.sh` | The per-service build |
 | `jenkins-library` → `vars/jeevesUtils.groovy` (`parseModulesForm`, `checkRollout`), `flux.groovy`, `eks.groovy` | Parsing, the HelmRelease update and the rollout check |
 
-When a log shows a step this file leaves out, read the pipeline source above,
-then add the step here in the same turn.
+When a log shows a step missing from this file, read the pipeline source
+above, then add the step here in the same turn, following
+`${CLAUDE_PLUGIN_ROOT}/references/write-back.md`.
 
 ## Timeouts and locks
 

@@ -142,7 +142,7 @@ incremental form when adding to what a ticket already has:
 | Add a label, keep the rest | `addLabels` | Append-only |
 | Remove one label | `removeLabels` | Leaves the others |
 | Set the complete label set | `labels` | Replaces every existing label |
-| Link related work | `relatedTo`, `blocks`, `blockedBy` | Append-only, take issue identifiers; never removes other relations. Each pair of issues holds one relation, so a new type on an already-linked pair replaces the old one |
+| Link related work | `relatedTo`, `blocks`, `blockedBy` | Adds a relation, by issue identifier; on a pair already linked, the new type replaces the old one |
 | Attach a URL (PR, dashboard, doc) | `links` | Append-only, `[{url, title}]` |
 | Make it a sub-issue | `parentId` | Single parent |
 
@@ -169,7 +169,7 @@ carries only the repo:
 A multi-repo plan splits into one ticket per repo
 (`references/ticket-templates.md`), so each of those tickets takes its own
 repo's prefix. Commit and PR titles keep the `<type>: [<TICKET>] - <outcome>`
-form from the `git-preferences` skill, and branches keep `feat/<TICKET>`.
+form, and branch names follow the `git-preferences` skill.
 
 After a `save_issue` that patches the description, check the returned title
 still starts with the plain `[<repo-name>]` prefix (see "Restyle an existing
@@ -218,9 +218,12 @@ either with a follow-up `save_issue` passing just that field.
 
 Resolve all four before calling `save_issue`: team and project from
 `references/repo-team-project-map.md` first, then live lookups with
-`AskUserQuestion`; cycle always live. Read `references/resolve-fields.md`
-before the first `save_issue` that creates a ticket or sets one of them, and in
-"Start work on a ticket" step 3.
+`AskUserQuestion`; cycle always live. After the user confirms a repo's team
+or project, add or update its row in the map now, in this same turn. Read
+`references/resolve-fields.md` before the first `save_issue` that creates a
+ticket or sets one of them, and in "Start work on a ticket" step 3: it holds
+the shortlist of at most 4 projects (current first) and the numbered-list
+fallback.
 
 ## Query and report
 
@@ -241,8 +244,19 @@ columns (assignee, project, due date) the request calls for.
   Workflow states table above — so `In Review` reads `⏳ In Review` and
   `Production Ready` reads `✅ Production Ready`.
 
-Follow `${CLAUDE_PLUGIN_ROOT}/references/output-style.md` for the shared reporting
-vocabulary.
+## Reporting results
+
+Follow `${CLAUDE_PLUGIN_ROOT}/references/output-style.md` for the shared
+reporting vocabulary.
+
+- A query: the result table above, a one-line count when the list is long,
+  then stop.
+- A lookup: the fields the user asked about, with the ticket linked.
+- A save: one line naming what changed, with the ticket linked.
+- Leave out usage examples, restated context and closing "want me to…?"
+  offers.
+- Add a caveat only when it changes what the user does next, such as an
+  empty result that reads like a failed query.
 
 ## Draft a reply — match the audience
 

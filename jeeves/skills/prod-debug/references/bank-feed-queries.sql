@@ -14,6 +14,8 @@
 --   <feeRef>            transaction_fees_charges.transactionReferenceId (3b)
 --   <feeRowId>          transaction_fees_charges.id (3b)
 --   <productAccountId>  transaction.sourceProductAccountId, or product_accounts.id in product_account
+--   <sentBalance>       balance sent on the broken line (3a)
+--   <expectedBalance>   expected balance of the broken line (3a)
 
 -- =========================================================================
 -- 1. Find the company's integration, connection and bank-feed accounts
@@ -180,8 +182,9 @@ WHERE r.pos BETWEEN s.lo - 1 AND s.hi + 1
 ORDER BY r.pos;
 
 -- 3e. One-off fix: set the fee row's balance to the line's expectedBalance from 3a.
---     Writes go through the prod SQL approval flow, not jsql.
---     Run pre-check (expect 1 row), update, verify. Rollback: the same UPDATE with the two balances swapped.
+--     The user runs this write: copy the pre-check, UPDATE, rollback and verify below, filled in, to a file
+--     in ~/github/JeevesInc/.dev/drafts/, show the user the UPDATE and the expected row count (1), and hand it over.
+--     Order: pre-check (expect 1 row), update, verify; rollback when verify is wrong.
 -- DB: prod/accounting (write)
 SELECT id, transactionReferenceId, relatedTransactionId, amount, accountBalance, updatedAt
 FROM transaction_fees_charges
@@ -199,6 +202,14 @@ WHERE id = "<feeRowId>"
 SELECT id, accountBalance, updatedAt
 FROM transaction_fees_charges
 WHERE id = "<feeRowId>";
+
+-- Rollback, run when verify shows a wrong balance: the UPDATE with the two balances swapped.
+UPDATE transaction_fees_charges
+SET accountBalance = <sentBalance>,
+    updatedAt = NOW()
+WHERE id = "<feeRowId>"
+  AND relatedTransactionId = "<paymentRef>"
+  AND accountBalance = <expectedBalance>;
 
 -- =========================================================================
 -- 4. Error "feedConnectionId … not found": remap the feed

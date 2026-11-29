@@ -218,7 +218,7 @@ GROUP BY c.id, c.name
 
 ## `transaction_fees_charges`
 
-Fees charged on a transaction (FX conversion, bill-pay, cross-border). A bank-feed line merges a payment with its fees, and for a debit takes the smallest `accountBalance` among them (`resolveBalance` in accounting-service `src/helpers/bank-feeds.helpers.ts`).
+Fees charged on a transaction (FX conversion, bill-pay, cross-border). How a bank-feed line uses `accountBalance`: `${CLAUDE_PLUGIN_ROOT}/skills/prod-debug/references/bank-feeds.md` → "How a push works".
 
 | Column | Type | Notes |
 | --- | --- | --- |
@@ -259,7 +259,7 @@ One row per Jeeves account pushed to the bank feed (e.g. a company's GBP and USD
 
 ## `bank_feeds_sync_history`
 
-One row per transaction per hourly push attempt (runs at :15). A failed transaction is retried in every later batch, so rows pile up. Join `transaction` on `transactionId` for the company or account.
+One row per transaction per push attempt (schedule: `${CLAUDE_PLUGIN_ROOT}/skills/prod-debug/references/bank-feeds.md` → "How a push works"). A failed transaction is retried in every later batch, so rows pile up. Join `transaction` on `transactionId` for the company or account.
 
 | Column | Type | Notes |
 | --- | --- | --- |
@@ -267,7 +267,7 @@ One row per transaction per hourly push attempt (runs at :15). A failed transact
 | `transactionId` | char(36) | FK `transaction.id` |
 | `status` | enum | `pending`, `processing`, `success`, `failed` |
 | `payload` | json | the bank-feed line sent: `id`, `date`, `amount`, `balance`, `reference`, `description`, `counterparty`, `transactionType` |
-| `log` | json, nullable | NULL on failed lines too; read the error from `batch.log` |
+| `log` | json, nullable | stays `NULL` on failed lines; the error is in `batch.log` |
 
 Per-month sync outcome for one company:
 
@@ -294,7 +294,7 @@ One ERP push run per account (expense sync or bank feed).
 
 ## `batch`
 
-One push call inside a `job`. `log` holds the Codat error for a failed bank-feed push.
+One push call inside a `job`.
 
 | Column | Type | Notes |
 | --- | --- | --- |
@@ -317,4 +317,4 @@ WHERE b.transactionType = "bank_feed" AND b.status = "failed"
 GROUP BY j.integrationId, j.accountId
 ```
 
-The full bank-feed debugging flow is in the `prod-debug` skill, `references/bank-feeds.md`.
+The full bank-feed debugging flow is in `jeeves:prod-debug`, `${CLAUDE_PLUGIN_ROOT}/skills/prod-debug/references/bank-feeds.md`.

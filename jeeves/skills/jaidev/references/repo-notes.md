@@ -1,6 +1,6 @@
 # Repo notes for agent briefs
 
-Facts agents found while running tickets, one section per repo. Paste the repo's section into the brief template's "Repo facts" part. After each merge, append the agent's "Repo facts learned" to this file in the same turn (`references/write-back.md` at the plugin root), and keep each section to the facts a new agent would otherwise rediscover. For a repo with no section yet, add one after its first merge.
+Facts agents found while running tickets, one section per repo. Paste the repo's section into the brief template's "Repo facts" part. After each merge, append the agent's "Repo facts learned" to this file in the same turn (`${CLAUDE_PLUGIN_ROOT}/references/write-back.md`), and keep each section to the facts a new agent would otherwise rediscover. For a repo with no section yet, add one after its first merge.
 
 ## accounting-service
 

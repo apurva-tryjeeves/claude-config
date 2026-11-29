@@ -27,7 +27,7 @@ Casing, class and interface, function and method, and variable conventions.
 
 ## Functions and methods
 
-Start with a verb that signals intent and cost:
+Start with a verb that signals intent and cost. Repository and model-access methods in a Sequelize data layer follow `jeeves:fullstack-typescript` → `references/data-layer-review.md` #11 instead; the table below covers every other function:
 
 | Verb | Meaning |
 |---|---|

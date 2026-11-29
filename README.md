@@ -1,8 +1,12 @@
 # Jeeves Claude Code marketplace
 
-The `jeeves` plugin: skills and agents for JeevesInc engineering work — Linear,
-Jenkins, MySQL, OpenSearch, AWS secrets, releases, and the git/PR, logging, SQS
-and SonarCloud conventions.
+The `jeeves` plugin: skills and agents for JeevesInc engineering work — tickets
+(Linear, the ticket-workflow agents, Jaidev), feature planning and design
+review, deploys, releases and hotfixes (Jenkins, Notion release pages, Slack
+release notes), prod debugging and verification (MySQL, OpenSearch, trace-tx,
+investigator and verifier agents), dev-env setup (AWS secrets, repo sync, dev
+users, wallets), and TypeScript, naming, logging, SQS, SonarCloud, git/PR and
+plugin-Python standards.
 
 ## Requirements
 
@@ -77,7 +81,11 @@ through Zscaler. Build one bundle holding the public roots plus both:
 } > ~/zscaler-merged-ca-bundle.pem
 ```
 
-`certifi` comes with `pip3 install certifi` if Python reports it missing.
+If Python reports `certifi` missing, install it:
+
+```bash
+pip3 install certifi
+```
 
 ## 4. MCP servers
 
@@ -127,7 +135,7 @@ the Slack connector at claude.ai → Settings → Connectors.
 | Keychain item `jeeves-cms-dev` | `invite-dev-company-user` | Run `security add-generic-password -U -s jeeves-cms-dev -a '<cms-admin-email>' -w` and enter the CMS super-admin password at the prompt |
 | `~/.config/jeeves/jenkins/dev.env` | `jenkins` | Create by hand — see below |
 | `SONAR_TOKEN` | `sonar-fix` | sonarcloud.io → My Account → Security → generate a token, then `export SONAR_TOKEN=…` in `~/.zshrc` |
-| `JEEVES_REPOS_DIR` (optional) | `jenkins`, `sync-repos` | Where your repo checkouts live; defaults to `~/github/JeevesInc` |
+| `JEEVES_REPOS_DIR` (optional) | `jenkins`, `sync-repos`, `prod-debug`, `hotfix-release`, `hotfix-captain` agent | Where your repo checkouts live; defaults to `~/github/JeevesInc` |
 | `JEEVES_RELEASE_CHANNEL_ID` (optional) | `release-notify` | Overrides the default `#deployments` channel id |
 | `JEEVES_PLUGIN_SRC` (optional) | skills that record what they learn | Your clone of this repo; defaults to `~/github/apurva-tryjeeves/claude-config` — see Contributing |
 
@@ -190,6 +198,7 @@ Several skills record facts they discover back into their own files:
 | `notion-templates` | `skills/notion-templates/references/release-page.md`, `skills/notion-templates/references/design-doc.md` |
 | `opensearch` | `skills/opensearch/SKILL.md` (`app_name` examples), `skills/opensearch/references/alerting-api.md` |
 | `aws-secrets` | `skills/aws-secrets/references/secrets-manager.md` |
+| `release-notify` | `skills/release-notify/references/service-aliases.md` |
 | `invite-dev-company-user` | `skills/invite-dev-company-user/references/confirmed-envs.md` |
 | `git-preferences` | `skills/git-preferences/SKILL.md` |
 | `sonar-proactive-rules` | `skills/sonar-proactive-rules/references/sonar-ts-rules-catalog.md` |

@@ -7,6 +7,9 @@ description: Debug a production issue across JeevesInc microservices — trace i
 
 Find the root cause of a prod issue across Jeeves microservices. Prod is
 **read-only**: the server is a read replica and rejects writes on its own.
+The one prod write is the bank-feed fee-balance fix (`${CLAUDE_SKILL_DIR}/references/bank-feeds.md` → rolling-balance
+error, query 3e): draft its SQL to `~/github/JeevesInc/.dev/drafts/`, show the
+statement and expected row count, and the user runs it.
 
 | Source | Reach it with |
 | --- | --- |
@@ -41,11 +44,11 @@ Find the root cause of a prod issue across Jeeves microservices. Prod is
    `get_issue` (`mcp__linear__` or `mcp__claude_ai_Linear__`, whichever is connected) for symptoms, affected entity and time window.
 2. **Identifiers.** Extract `traceId` / `jeeves_trace_id`, transaction and
    company ids, provider references.
-3. **Prod logs and prod DB.** Delegate steps 3 and 4 to the
+3. **Prod logs and prod DB.** Delegate this step to the
    `jeeves:prod-log-investigator` agent (`subagent_type:
    "jeeves:prod-log-investigator"`), passing the ids, the time window and the
    service repo paths; it reads the volume and returns a short finding.
-4. **Check the finding.** Read the agent's verdict, evidence table and code
+4. **Check the finding** yourself. Read the agent's verdict, evidence table and code
    pointer, and re-run one query yourself only when the evidence contradicts
    the ticket. Query patterns (`term` on a trace id, `match_phrase` on a
    transaction id) are in `jeeves:opensearch` "Query patterns".

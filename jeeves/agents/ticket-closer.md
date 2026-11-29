@@ -25,7 +25,7 @@ The coordinator's brief gives the ticket id, the repo path, the merged PR number
    cd <repo> && gh pr checks <n> --json name,state,bucket,link
    ```
    Mark each check in the `pending` or `cancel` bucket "never ran: PR merged first".
-2. Draft the Linear outcome comment per `jeeves:linear` "Finish work on a ticket" to `~/github/JeevesInc/.dev/drafts/<TICKET>-outcome-comment.md`, with the sections `## ✅ Outcome`, `## 🧪 Verification` and `## ⏭️ Open`.
+2. Draft the Linear outcome comment per `jeeves:linear` "Finish work on a ticket" to `~/github/JeevesInc/.dev/drafts/<TICKET>-outcome-comment.md`, with the sections `## ✅ Outcome`, `## 🧪 Verification` and `## ⏭️ Open` (open items and blockers, each with its ticket id).
 3. When there is a parent PR, read its body, then write it with this ticket's `Step | Ticket | Change | State` row set to Change `#<n>` and State `✅ merged`, to `~/github/JeevesInc/.dev/drafts/<TICKET>-parent-pr-body.md`:
    ```bash
    cd <repo> && gh pr view <parent> --json body -q .body

@@ -1,6 +1,6 @@
 ---
 name: sonar-proactive-rules
-description: SonarCloud "Sonar way comprehensive" TypeScript rules to write to proactively in Jeeves backend Node/TS services, so PRs pass the quality gate clean. Trigger when writing or editing TypeScript in a Jeeves repo, or to look up what a Sonar rule id means; to clear a PR's red gate use sonar-fix.
+description: SonarCloud "Sonar way comprehensive" TypeScript rules to write to proactively in Jeeves backend Node/TS services, so PRs pass the quality gate clean. Trigger when writing or editing backend Node/TS in a Jeeves service, or to look up what a Sonar rule id means; to clear a PR's red gate use sonar-fix.
 ---
 
 # SonarCloud proactive rules — Jeeves TypeScript
@@ -37,4 +37,9 @@ The full rule list lives in `references/sonar-ts-rules-catalog.md` — grep it b
 
 ## Coverage gate
 
-Any file in the test runner's coverage ignore list (jest `coveragePathIgnorePatterns`, or the repo's nyc/c8 config — entry points `start-*.ts`, `main.ts`, `server.ts`, barrels) must also be listed in `sonar.coverage.exclusions` in `sonar-project.properties` — otherwise Sonar counts it as 0%-covered new code and drags coverage below the gate's threshold. Keep both lists in sync when adding a bootstrap/entry file.
+Any file in the test runner's coverage ignore list (jest `coveragePathIgnorePatterns`, or the repo's nyc/c8 config — entry points `start-*.ts`, `main.ts`, `server.ts`, barrels) must also be listed in `sonar.coverage.exclusions` in `sonar-project.properties` — otherwise Sonar counts it as 0%-covered new code and drags coverage below the gate's threshold. Keep both lists in sync when adding a bootstrap/entry file: show the user the `sonar.coverage.exclusions` line and wait for their yes before writing it.
+
+## Reporting results
+
+- **Rule lookup** — reply with the rule id, its name from the catalog and the one-line fix, then stop. Leave out the catalog excerpt, neighbouring rules and usage examples.
+- **Writing code to these rules** — apply them silently; name a rule only when it changed what you wrote in a way the user would question.

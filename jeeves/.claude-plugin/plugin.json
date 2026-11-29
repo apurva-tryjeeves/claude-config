@@ -1,6 +1,6 @@
 {
   "name": "jeeves",
-  "version": "3.7.52",
-  "description": "Skills and agents for JeevesInc engineering work — Linear, the ticket workflow agents, Notion release pages, Jaidev, Jenkins, MySQL, OpenSearch, AWS secrets, releases, TypeScript naming and the git/PR, logging, SQS and SonarCloud conventions.",
+  "version": "3.7.53",
+  "description": "Skills and agents for JeevesInc engineering work — tickets (Linear, the ticket-workflow agents, Jaidev), feature planning and design review, deploys, releases and hotfixes (Jenkins, Notion release pages, Slack release notes), prod debugging and verification (MySQL, OpenSearch, trace-tx, investigator and verifier agents), dev-env setup (AWS secrets, repo sync, dev users, wallets), and TypeScript, naming, logging, SQS, SonarCloud, git/PR and plugin-Python standards.",
   "author": { "name": "Apurva Singh", "email": "apurva@tryjeeves.com" }
 }

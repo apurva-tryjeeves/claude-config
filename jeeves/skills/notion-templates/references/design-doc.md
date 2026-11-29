@@ -39,6 +39,17 @@ the same turn, following `${CLAUDE_PLUGIN_ROOT}/references/write-back.md`.
 - Keep sections that have content; a small change can be Problem, Solution and
   Acceptance criteria alone.
 
+## Create the page
+
+1. Show the user the title, the team's parent page and the ticket, then wait
+   for the user's yes.
+2. Read the `notion://docs/enhanced-markdown-spec` resource for the
+   Notion-flavored markdown the body uses.
+3. Create the page with `notion-create-pages`, passing the team's parent page
+   ID from [Canonical source](#canonical-source) as the parent and the
+   [fallback body](#fallback-body), filled per the [fill guide](#fill-guide),
+   as the content.
+
 ## Fallback body
 
 ````markdown

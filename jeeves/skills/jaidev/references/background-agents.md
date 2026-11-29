@@ -15,8 +15,8 @@ keeps the user's approvals, and the agents do the ticket work.
 | Events | Wake agents and update the state file as "Poll events" describes |
 | Reports | Fetch origin and check any disputed or surprising claim in an agent's report against the latest parent branch yourself before you approve a scope |
 | Approvals | The agent approves and merges a PR only when the user authorized both for that flow; otherwise it reports and the user decides. A pre-approval to merge a named set of PRs once CI passes covers only those PRs: after the agent reports a clean review and the head still matches, send the agent "merge" yourself; ask the user when a finding, a failed check or a moved head appears |
-| Stop | A third failed revision round, a Blocked run, a rejected merge or a missing approval stops the agent, and it reports to the coordinator |
-| Repo facts | Fill the brief template's "Repo facts" section from `references/repo-notes.md`; after each merge, append the agent's "Repo facts learned" to that file in the same turn (`references/write-back.md` at the plugin root) |
+| Stop | The review-round stop rule (`references/jaidev-reference.md` At a glance → PR revision rounds), a Blocked run, a rejected merge or a missing approval stops the agent, and it reports to the coordinator |
+| Repo facts | Fill the brief template's "Repo facts" section from `references/repo-notes.md`; after each merge, append the agent's "Repo facts learned" to that file in the same turn (`${CLAUDE_PLUGIN_ROOT}/references/write-back.md`) |
 | Cleanup | After each merge, run `state set <state-file> <ticket> merged true`; the watcher prints `ALL MERGED` once every ticket is done, and exits |
 
 ### Color coding
@@ -35,7 +35,7 @@ Give every agent an identity color and every message a status circle. The identi
    |---|---|
    | 🟢 | progressing: Jaidev working, CI running, an agent running |
    | 🟡 | waiting for the user: a plan, briefing, decision or merge needs an answer |
-   | 🔴 | blocked or failing: Blocked comment, failed check, third revision round, a stopped agent |
+   | 🔴 | blocked or failing: Blocked comment, failed check, the review-round stop rule reached, a stopped agent |
    | ⚪ | done or idle: merged, finished agent |
 
 4. Print this legend as one line the first time the colors appear in a session, again whenever the user asks what a symbol means, and in every report that covers 3 or more agents:
@@ -132,12 +132,12 @@ python3 -m jaidev_watch state set <state-file> <ticket> startedAt now
 | `<ticket> MERGED #<n>`, `<ticket> CLOSED unmerged #<n>` | Tell the user |
 | `<ticket> NO ACK stage=plan-feedback …` | Post `@jaidev please revise the plan per the feedback reply above` in the same thread, after the user's OK; stamp `feedbackAt` |
 | `<ticket> NO ACK stage=pr-review-sent …` | Check the PR's review threads and Jaidev's status comment; tell the user |
-| `<ticket> NO START …` | Read the status comment with `limit: 1`; check the trigger against `references/jaidev-reference.md` §3 and tell the user |
-| `<ticket> PLAN LATE …`, `PR LATE …`, `FIX LATE …` | Read the status comment with `limit: 1` and tell the user what it shows |
+| `<ticket> NO START …` | Read the status comment (`SKILL.md` step 3 read rule); check the trigger against `references/jaidev-reference.md` §3 and tell the user |
+| `<ticket> PLAN LATE …`, `PR LATE …`, `FIX LATE …` | Read the status comment (`SKILL.md` step 3 read rule) and tell the user what it shows |
 | `<ticket> CI LATE …` | Read the PR's checks with `gh pr view`; tell the user which check is stuck |
-| `LINEAR POLL ERROR …`, `GITHUB POLL ERROR <ticket> …` | Restart the watcher once; when it fails again, read the status comment with `limit: 1` and tell the user |
+| `LINEAR POLL ERROR …`, `GITHUB POLL ERROR <ticket> …` | Restart the watcher once; when it fails again, read the status comment (`SKILL.md` step 3 read rule) and tell the user |
 | `LINEAR POLL ERROR <ticket> missing from the reply` | Restart the watcher; the ticket counts as unread, so no deadline fires from it |
-| `CI ROW ADDED <repo> …` | Tell the user the repo's new `ci-check-timing.md` row; when the file was just created, index it in `${JEEVES_MEMORY_DIR:-$HOME/.claude/memory}/MEMORY.md`; restart the watcher |
+| `CI ROW ADDED <repo> …` | Tell the user the repo's new `ci-check-timing.md` row; when the file was just created, index it per `${CLAUDE_PLUGIN_ROOT}/references/memory-dir.md`; restart the watcher |
 | `CI ROW MISSING <repo> <reason>` | That ticket's CI polling stays off; derive the row with git-preferences' `references/pr-pollers.md` → "Checks poller", add it, and restart the watcher. The watcher retries the derivation 2 min after a failure (`<state-file stem>.ci-hold.json`) |
 | `IDLE` | Every ticket waits on you; restart the watcher after your next stamp |
 | `ALL MERGED` | The wave is done; leave the watcher stopped |
@@ -160,7 +160,7 @@ Linear tools may be `mcp__claude_ai_Linear__*` or `mcp__linear__*`. Tell each ag
 
 Start a fresh `jeeves:jaidev-pr-reviewer` for each review round once the
 ticket agent reports the settled head. Fill this prompt; the agent's "Inputs"
-list names each field. Point the checklist at `references/pr-review.md`, read per `references/write-back.md` at the plugin root:
+list names each field. Point the checklist at `references/pr-review.md`, read per `${CLAUDE_PLUGIN_ROOT}/references/write-back.md`:
 
 ```text
 Review Jaidev PR <org/repo>#<n> for <ticket-id>, review round <N>.
@@ -170,7 +170,7 @@ Review Jaidev PR <org/repo>#<n> for <ticket-id>, review round <N>.
 - Names comment: <scratchpad>/<ticket-id>-names-comment.md
 - Plan feedback: <scratchpad>/<ticket-id>-plan-feedback.md, or "none"
 - Design doc: <URL>, or "none"
-- Checklist: <absolute path of skills/jaidev/references/pr-review.md>
+- Checklist: <${CLAUDE_SKILL_DIR}/references/pr-review.md, or the clone's copy per write-back, as an absolute path>
 - Tests: rely on the CI result when it is green, and review by reading the code.
 - Linear server: <mcp__claude_ai_Linear__* or mcp__linear__*>
 - Scratchpad: <directory>; write <ticket-id>-review-r<N>.md there.

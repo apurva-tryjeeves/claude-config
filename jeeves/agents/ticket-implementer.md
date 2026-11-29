@@ -31,11 +31,11 @@ The coordinator's brief gives the ticket id, the repo path, the parent branch, t
    - run the unit and e2e suites for every area you touched, and confirm the suites that passed before still pass;
    - aim for 100% coverage on new files (`--coverage --collectCoverageFrom=<new-file>` on the jest command).
 5. Self-review the diff with `jeeves:fullstack-typescript` `references/review-checklist.md`, fix each finding, and re-run step 4.
-6. Confirm `git branch --show-current` prints `feat/<TICKET>`, then commit once, with the trailer from the brief:
+6. Confirm `git branch --show-current` prints `feat/<TICKET>`, then commit once, with the commit type from the design or the brief and the trailer from the brief:
    ```bash
    git branch --show-current
    git add <files>
-   git commit -m "feat: [<TICKET>] - <outcome>" -m "Co-Authored-By: <trailer from the brief>"
+   git commit -m "<type>: [<TICKET>] - <outcome>" -m "Co-Authored-By: <trailer from the brief>"
    ```
 
 ## Rules

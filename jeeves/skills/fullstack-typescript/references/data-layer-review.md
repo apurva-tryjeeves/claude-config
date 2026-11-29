@@ -2,13 +2,13 @@
 
 Checks for the types, repositories and error handling of a Sequelize/TypeScript service, read alongside `review-checklist.md`. Each row states the shape to keep and the symptom to flag. The last group lists the bugs these symptoms cause, so a review that finds a symptom also looks for its bug.
 
-Gathered from the accounting-service Doc 0 data-model rework (PR #620 and its stack); the examples come from there.
+Examples come from accounting-service.
 
 ## Types
 
 | # | Keep | Flag |
 |---|---|---|
-| 1 | Written-out interfaces and DTO classes | Types built from `Pick`, `Omit`, `Partial<Pick<…>>` or `&` intersections |
+| 1 | Written-out interfaces and DTO classes (derived types fit code outside the data layer, per `typescript-advanced.md`) | Types built from `Pick`, `Omit`, `Partial<Pick<…>>` or `&` intersections |
 | 2 | A join modelled as nested objects, one per table | Two tables flattened into one object with renamed or overwritten fields (`companyStatus`, `Omit<…, 'companyId'>`) |
 | 3 | One type per shape | Several types for one shape (`…Row`, `…WithX`, DTO copies), or a type used only as a cast target |
 | 4 | TypeScript nullability that matches the column | A non-null type on a nullable column, or the reverse |
@@ -30,7 +30,7 @@ Named, reusable includes belong in model scopes (`Model.addScope`), defined next
 
 | # | Keep | Flag |
 |---|---|---|
-| 11 | One verb rule: `find…` returns `null` or `[]`, `get…` throws, writes use `create`, `update…`, `delete…` | Mixed verbs (`get` / `find` / `fetch`, `sync` for an `UPDATE`, `softDelete`), or names that misdescribe the query |
+| 11 | One verb rule for repository and model-access methods, the home for data-layer verbs: `find…` returns `null` or `[]`, `get…` throws, writes use `create`, `update…`, `delete…` | Mixed verbs (`get` / `find` / `fetch`, `sync` for an `UPDATE`, `softDelete`), or names that misdescribe the query |
 | 12 | Filters passed as arguments | Hard-coded values in method names (`…Codat`) where sibling methods take a filter |
 | 13 | `{ transaction }` as the last argument everywhere | `transaction` positional in some methods and an options object in others |
 | 14 | One meaning per word | One word with two meanings ("current" as a status set and as "not deleted") |

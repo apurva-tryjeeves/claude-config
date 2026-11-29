@@ -43,8 +43,11 @@ to imply one (e.g. "post the release update"). Ask this as soon as the
 release page is fetched (or before, if no page has been shared yet), before
 drafting anything.
 
-The one exception: the `hotfix-captain` agent drafts all three stages by
-default and lists that default in its preview for the user to confirm.
+The one exception is a run under the `hotfix-captain` agent: it drafts all
+three stages by default and lists that default in its preview for the user to
+confirm, then returns each draft as text. Under that agent, skip the stage
+question, the DM preview and the draft save; the calling session relays the
+text.
 
 ## Normalize the service list
 
@@ -59,13 +62,14 @@ Work through the column with this in mind:
 
 1. Split multi-line cells into individual values, then dedupe.
 2. Match each value to a canonical Jeeves repo name — treat differing case,
-   backticks, and presence/absence of `-service` as the same service.
-3. When a value is a shorthand or abbreviation you can't confidently expand
-   on your own (e.g. `pts`, `exp-man`), use context from the same row — the
-   POD name and the other repos listed alongside it — to form a best guess,
-   then show that reasoning and your guess to the user and ask them to
-   confirm before it goes in the message. Confirm each guessed name with the
-   user.
+   backticks, and presence or absence of `-service` as the same service.
+3. Look up each remaining shorthand in `references/service-aliases.md`.
+   For a shorthand with no row (e.g. `pts`, `exp-man`), use context from the
+   same row — the POD name and the other repos listed alongside it — to form
+   a best guess, then show that reasoning and your guess to the user and ask
+   them to confirm before it goes in the message. Add each confirmed alias to
+   the reference file in the same turn, following
+   `${CLAUDE_PLUGIN_ROOT}/references/write-back.md`.
 4. Once every value is resolved, present the final deduped list back to the
    user alongside the draft message(s) so they can catch anything before it
    ships.
@@ -96,9 +100,6 @@ the page title check above).
 | Weekly release | `🚩 *RELEASE — <release-date>*` |
 | Hotfix | `🚑 *HOT-FIX — <release-date>*` |
 
-The hotfix header drops the word "RELEASE" entirely, since "HOT-FIX" already
-implies it.
-
 A draft reaches Slack by one of two paths, each with its own mention form:
 
 | Path | Mention on the first line |
@@ -111,8 +112,8 @@ straight copy-paste renders the `*bold*` headers, the `` `inline code` ``
 service names, and the link as Slack shows them; a fence copied along with the
 content turns the whole message into one literal code block.
 
-Per-stage values (the header itself doesn't vary by stage — see the release-
-type table above):
+Per-stage values (the header stays the same across stages and follows the
+release-type table above):
 
 | Stage | Stage field value | Status icon + text | Environment |
 |---|---|---|---|
@@ -120,21 +121,11 @@ type table above):
 | Deployment in progress | Deployment 🚀 | 🟡 IN PROGRESS ⏳ | Production 🌐 |
 | Deployment complete | Deployment 🚀 | 🟢 COMPLETE ✅ | Production 🌐 |
 
-## Keep the service list plain, keep the Slack-native layout
+## Keep the service list plain
 
-Slack is the destination, so only part of the shared reporting vocabulary in
-`${CLAUDE_PLUGIN_ROOT}/references/output-style.md` transfers:
-
-- **Name the service and nothing else.** Each bullet holds the service name in
-  inline code: `• \`wallet-service\``. The Status line at the top of the
-  message already states where the release stands, and it applies to every
-  service in the list — so the shared doc's per-service status icons stay
-  behind here.
-- **Keep one line per service.** Slack renders no markdown tables, so the
-  shared doc's "rows go in a table" rule stays behind too — keep this layout
-  as it is rather than converting the service list to a table.
-- **Keep the in-chat preview clear**: the same bare, unfenced plain text the
-  release captain will paste.
+- One bullet per service, holding only the service name in inline code
+  (`• \`wallet-service\``); the Status line covers every service.
+- Keep the bulleted list; Slack renders no tables.
 
 ## Show the draft, then preview in Slack before the real channel
 
@@ -146,8 +137,7 @@ Once the release captain says a draft is final, ask with `AskUserQuestion`:
 "Want a preview draft in your DM first, or the draft straight in
 #deployments?" — swap in the target channel's real name, read from its ID
 (default `#deployments`, see the table at the top), so the question names the
-channel the message will land in; other release captains use different channels, and even this user may
-want a different one for a particular release.
+channel the message will land in.
 
 For a DM preview, take the final chat text, swap the first line to `<!here>`,
 keep the rest identical, and save it with `slack_send_message_draft` in the

@@ -46,7 +46,7 @@ A strategy table as `Record<Kind, Handler>` gives exhaustive dispatch with no `s
 
 - Add a type parameter when it relates two positions (input to output); a parameter used once is a plain type.
 - Constrain parameters (`<T extends { id: string }>`) and give defaults where they help callers.
-- Derive types from one source: `Pick`, `Omit`, `Partial`, `Required`, `ReturnType`, `Parameters`, `Awaited`, `z.infer`.
+- Outside a Sequelize data layer, derive types from one source: `Pick`, `Omit`, `Partial`, `Required`, `ReturnType`, `Parameters`, `Awaited`, `z.infer`. In a Sequelize data layer (models, repositories, their DTOs), write interfaces and DTO classes out per `data-layer-review.md` #1.
 - Use mapped and conditional types, `infer` and `keyof` inside shared library modules; export a simple named type from them.
 - Use overloads or a discriminated options object when the return type depends on the input.
 - `const` type parameters (5.0) and `NoInfer` (5.4) fix inference at a call site; add them when a caller would otherwise annotate.

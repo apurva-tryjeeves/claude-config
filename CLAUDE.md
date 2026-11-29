@@ -12,7 +12,9 @@ skills, agents, scripts and shared references for JeevesInc engineering work.
 | `jeeves/skills/<name>/` | `SKILL.md`, on-demand `references/*.md`, `scripts/` with tests |
 | `jeeves/agents/*.md` | Subagents: tools, model, effort, preloaded skills |
 | `jeeves/references/` | Shared `output-style.md`, `write-back.md`, `queries.md`, `memory-dir.md`, `doc-spine.md`, `repo-dev-setup.md` |
-| `jeeves/bin/`, `jeeves/lib/` | `jsql`, `jsql-pull-secrets`, `jenkins-api`, `jeeves-sync-repos` |
+| `jeeves/bin/` | `jsql`, `jsql-pull-secrets`, `jenkins-api`, `jeeves-sync-repos` |
+| `jeeves/lib/` | `jsql-common.sh`, shared by the `jsql` scripts |
+| `.claude/skills/release/` | Project skill: branch, bump, PR, merge, plugin update |
 
 ## Scope
 

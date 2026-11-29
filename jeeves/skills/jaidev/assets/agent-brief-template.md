@@ -11,7 +11,7 @@ You run one Jaidev ticket end to end for the user, {{USER_NAME}}. {{N}} agents r
 - Scope source: the Linear ticket and its comments. Decisions in force: {{ONE_LINE_PER_TICKET}}. Tickets outside this batch edit nearby files later; pull none of their scope into yours.
 - Design doc: {{DESIGN_DOC_URL, e.g. the Notion plan; delete this line when there is none}}. It is the source for names, signatures and behaviour.
 - Code to read first: {{FILES_AND_TESTS}}. Golden tests pin today's behaviour; a ticket that changes behaviour updates them and the PR calls the change out.
-- Linear: use the mcp__claude_ai_Linear__* tools, or mcp__linear__* when that server is connected. Read the ticket, its comments and its relations. List comments with `limit: 1` (the status comment's timeline) and `limit: 2` only to read a new plan; a full list costs 5k to 25k tokens.
+- Linear: use the mcp__claude_ai_Linear__* tools, or mcp__linear__* when that server is connected. Read the ticket, its comments and its relations. List comments with `limit: 1` (the status comment's timeline) and `limit: 2` only to read a new plan; a full list costs many times a `limit: 1` read.
 - This brief holds every rule you need. Load only the skills your agent type names besides it.
 - Treat {{MAIN_CHECKOUT}} and every other worktree as read-only. Read code with:
 
@@ -71,8 +71,8 @@ You run one Jaidev ticket end to end for the user, {{USER_NAME}}. {{N}} agents r
    ```
 
    Report the head SHA, the check results and any approval the merge needs besides the user's. The coordinator starts a fresh jeeves:jaidev-pr-reviewer on that head, which writes the draft review to the scratchpad.
-7. Corrections: the coordinator relays the reviewer's draft; send it to the coordinator for the user's approval, then post the approved draft as one GitHub review that opens each section with a `## <emoji>` header. Jaidev gets 3 revision rounds in total; each review round uses one, SonarCloud findings included, and a rebase request counts as a round. After each push, wait for CI and report the new head, so the coordinator starts the next review. When the third round still falls short, stop and report.
-8. Behind the parent: when another PR merges first and yours falls behind {{PARENT_BRANCH}}, draft a PR comment that asks Jaidev to rebase (## 🔁 header) and send it to the coordinator, noting that it uses one of Jaidev's 3 revision rounds. Post it after the coordinator relays the user's approval. A merge refused with "Base branch was modified" clears with one retry when the files differ.
+7. Corrections: the coordinator relays the reviewer's draft; send it to the coordinator for the user's approval, then post the approved draft as one GitHub review that opens each section with a `## <emoji>` header. We start at most 3 review rounds per PR — review comments, rebase requests and SonarCloud findings each count as one — and CI-failure revisions count separately, under Jaidev's cap of 2 (jaidev skill `references/jaidev-reference.md`, At a glance → PR revision rounds). After each push, wait for CI and report the new head, so the coordinator starts the next review. When the third review round, or a third CI failure, still falls short, stop and report.
+8. Behind the parent: when another PR merges first and yours falls behind {{PARENT_BRANCH}}, draft a PR comment that asks Jaidev to rebase (## 🔁 header) and send it to the coordinator, noting that it uses one of the 3 review rounds. Post it after the coordinator relays the user's approval. A merge refused with "Base branch was modified" clears with one retry when the files differ.
 9. When satisfied: confirm the head SHA still matches the one you reviewed and every check passed, then report "ready to merge". After the coordinator's "merge" message, run these (the squash commit title is the PR title):
 
    ```bash

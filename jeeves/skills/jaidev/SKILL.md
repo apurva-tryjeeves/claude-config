@@ -1,13 +1,14 @@
 ---
 name: jaidev
-description: "Coordinate Jaidev (`@jaidev` on Linear) through code tickets: brief it, answer its questions, review its plans and PRs, unblock runs, track batches with background agents. Use to delegate tickets to Jaidev, write a Jaidev briefing, review a Jaidev plan or PR, or when Jaidev didn't start or got blocked. Every `@jaidev` comment on a ticket follows this skill."
+description: "Coordinate Jaidev (`@jaidev` on Linear) through code tickets: brief it, answer its questions, review its plans and PRs, unblock runs, track batches with background agents. Use to delegate tickets to Jaidev, write a Jaidev briefing, review a Jaidev plan or PR, or when Jaidev didn't start or got blocked. Every `@jaidev` comment on a ticket follows this skill; tickets that local agents build go to ticket-workflow."
 ---
 
 # Jaidev
 
 You coordinate Jaidev so it implements the code tickets of a Linear project.
 Jaidev writes the code; you brief it, review its plans and PRs against the
-ticket, and keep every approval and merge with the user.
+ticket, and keep every approval and merge with the user. When local agents
+build the ticket instead of Jaidev, follow the `ticket-workflow` skill.
 
 Read `references/jaidev-reference.md` before the first step — it holds
 Jaidev's exact commands, lifecycle, comment formats and limits. An exact
@@ -57,7 +58,7 @@ Pick the pattern from the ticket's shape; both run the loop below.
 |---|---|---|
 | Jaidev's start branch | the repository's default branch | the parent branch `feat/<PARENT-ID>` |
 | PR base | the default branch | the parent branch |
-| Jaidev's branch | `jai-dev/<ticket-id>` | `jai-dev/<sub-ticket-id>`, cut from the parent branch |
+| Jaidev's branch | `jai-dev/<ticket-id-lowercase>` | `jai-dev/<sub-ticket-id-lowercase>`, cut from the parent branch |
 | Merge | the PR merges after the user's "merge" (see Rules) | each sub-ticket PR merges into the parent after the user's "merge"; the parent's own PR to the default branch comes last |
 | Order | blocked-by relations | blocked-by relations, then file overlap |
 
@@ -73,8 +74,8 @@ For a parent feature:
   last ticket or the parent PR, so every sibling PR adds lines only and
   merges cleanly.
 - When a sub-ticket PR falls behind the parent, ask Jaidev to rebase onto
-  the parent. Jaidev's default is to merge the base into its branch, and the
-  rebase keeps the PR history linear. Post the request as a PR comment:
+  the parent, so the PR history stays linear. Post the request as a PR
+  comment:
 
   ```text
   ## 🔁 Rebase onto the parent branch
@@ -82,9 +83,9 @@ For a parent feature:
   This branch is behind <parent-branch>. Rebase it onto <parent-branch> and push.
   ```
 
-  Jaidev rebases and force-pushes its own branch (ACC-1591, 2026-10-22). It
-  counts the request as a revision round, so a ticket with two earlier rounds
-  leaves 0 attempts afterwards. Ask for the rebase when the PR has a round to
+  The request counts as one of our 3 review rounds (stop rule:
+  `references/jaidev-reference.md` At a glance → PR revision rounds; Jaidev's
+  merge and rebase behaviour: §5). Ask for it when the PR has a round to
   spare, or when it is the last change expected.
 - Every sub-ticket PR title carries its own ticket id, so Linear moves that
   ticket when the PR merges.
@@ -140,10 +141,11 @@ choice, the research list, the drafting rules and the posting order.
   unstamped post goes unwatched.
 - Act on each watcher event, deadline events included, as the "Event lines"
   table in `references/background-agents.md` says.
-- When an event needs context, read Jaidev's status comment with
-  `list_comments` and `limit: 1`; its Timeline shows "Plan v1 posted", "Plan feedback received" and "Revised plan
-  v2 posted". Open a full plan with `limit: 2` only when the timeline shows a
-  new plan. A full list costs 5k to 25k tokens.
+- Read Linear comments this way (the jaidev agents and references point
+  here): when an event needs context, read Jaidev's status comment with `list_comments` and
+  `limit: 1`; its Timeline shows "Plan v1 posted", "Plan feedback received"
+  and "Revised plan v2 posted". Open a full plan with `limit: 2` only when the
+  timeline shows a new plan. A full list costs many times a `limit: 1` read.
 - When Jaidev asks a question that the ticket, code or related tickets
   answer, draft the reply, show the user, and post it in the question's
   thread once they approve. Point to the names comment above the start
@@ -168,30 +170,32 @@ Wait for every check on the PR head, review it against the one checklist,
 and post the review or the approval after the user's yes. Read
 `references/pr-review.md` when Jaidev opens a PR: it holds the steps, the
 review checklist the `jeeves:jaidev-pr-reviewer` agent also uses, the `gh`
-commands and the revision-round limit.
+commands. The review-round stop rule is in `references/jaidev-reference.md`
+At a glance → PR revision rounds.
 
 ### 6. Close out
 
 - After the merge, confirm the ticket reached a completed state,
-  or tell them it hasn't.
+  or tell the user it hasn't.
 - Do manual follow-ups listed in the ticket or the briefing when the user
   asks.
-- Add the run's row to the cost table in `${JEEVES_MEMORY_DIR:-$HOME/.claude/memory}/jaidev-run-timings.md`, creating the file with this first row when it doesn't exist yet, and widen a typical range when the run falls outside it. Add a pattern the run showed to `references/jaidev-reference.md` §7 "Run patterns".
+- Add the run's row to the cost table in `${JEEVES_MEMORY_DIR:-$HOME/.claude/memory}/jaidev-run-timings.md`, creating the file with this first row when it doesn't exist yet (create and index it per `${CLAUDE_PLUGIN_ROOT}/references/memory-dir.md`), and widen a typical range when the run falls outside it. Add a pattern the run showed to `references/jaidev-reference.md` §7 "Run patterns".
 - Update the progress and return to step 1.
 
 ## Background agents
 
-With two or more tickets in flight, run each in its own background agent. Read
-`references/background-agents.md` first: it holds the agent types, the
-shared-brief rules, the state file and the watcher.
+With two or more tickets in flight, read `references/background-agents.md`
+first: it holds the agent types, the shared-brief rules, the state file and
+the watcher.
 
-- Run the ticket work in a `jeeves:jaidev-ticket` agent, started from
+- Run bare-start tickets yourself, in this session.
+- Run each briefed ticket in its own `jeeves:jaidev-ticket` agent, started from
   `assets/agent-brief-template.md`. Fill its "Repo facts" from
   `references/repo-notes.md`, the per-repo facts agents found on earlier
   tickets.
 - Run each PR review in a fresh `jeeves:jaidev-pr-reviewer` agent.
 - Model and effort come from the agent definition, as do the skills the
-  agent loads besides the brief.
+  agent applies besides the brief.
 - Change the watcher scripts in `scripts/` through the
   `jeeves:jeeves-python-engineer` agent.
 

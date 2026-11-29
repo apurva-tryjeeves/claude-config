@@ -13,7 +13,7 @@ Fix the SonarCloud quality gate for a pull request end to end.
   ```bash
   gh repo view --json nameWithOwner -q .nameWithOwner
   ```
-- **SonarCloud auth** — the `SONAR_TOKEN` env var (a read-only user token). Create and export it as the marketplace README → "Credentials and settings" describes so every shell has it. Confirm it's set:
+- **SonarCloud auth** — the `SONAR_TOKEN` env var (a read-only user token). To create one: sonarcloud.io → My Account → Security → generate a token, then add `export SONAR_TOKEN=<token>` to `~/.zshrc` so every shell has it. Confirm it's set:
   ```bash
   [ -n "${SONAR_TOKEN}" ] && echo set || echo unset
   ```
@@ -75,7 +75,11 @@ Fix the SonarCloud quality gate for a pull request end to end.
    npx eslint <changed files>
    npm run   # lists the repo's scripts; pick its test/coverage script
    ```
-   Run `eslint --fix` for pure formatting, then run the repo's test script with coverage (jest in most services, mocha in `backend`) — confirm all tests pass and coverage on changed files clears the threshold from step 2.
+   Fix pure formatting with:
+   ```bash
+   npx eslint --fix <changed files>
+   ```
+   Then run the repo's test script with coverage (jest in most services, mocha in `backend`) — confirm all tests pass and coverage on changed files clears the threshold from step 2.
 
 6. **Commit exactly the files you edited**, staged explicitly by path. Follow the `jeeves:git-preferences` skill for commit message style and the co-author trailer. Show the staged files and the commit message, then wait for the user's yes before committing.
 

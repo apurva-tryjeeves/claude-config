@@ -7,7 +7,7 @@ them to the ERP (Xero) as bank statement lines.
 | Source | Holds | Reach it with |
 |---|---|---|
 | `${CLAUDE_SKILL_DIR}/references/bank-feed-queries.sql` | Every query below, numbered, with a `params` CTE to fill in | `jsql prod/<db> '<block>'` (Skill `jeeves:mysql`) |
-| `${CLAUDE_SKILL_DIR}/scripts/codat-bank-feeds.sh` | Codat reads (`read`) and the feed remap (`remap`) | Codat API key, asked for at run time |
+| `${CLAUDE_SKILL_DIR}/scripts/codat-bank-feeds.sh` | Codat reads (`read`) and the feed remap (`remap`) | The user runs it in their terminal with the `!` prefix; it asks for the Codat API key there |
 | accounting-service | The push code | `${JEEVES_REPOS_DIR:-$HOME/github/JeevesInc}/accounting-service` |
 
 ## 🔁 How a push works
@@ -28,26 +28,30 @@ them to the ERP (Xero) as bank statement lines.
 
 ## ❌ Error: `BankStatementLine[n].Balance (…) does not equal the expected rolling balance (…)`
 
-- **Cause seen so far:** two bill-pays with FX fees settled at the same moment. wallet-service settles a payment's rows in parallel, so one payment's principal lands between another payment and its fee in `product_accounts_ledger_audit_logs`. The merged line then carries the wrong balance (WAL-7077).
+- **Cause seen so far** (when a new cause is confirmed, add it here in the same turn, following `${CLAUDE_PLUGIN_ROOT}/references/write-back.md`): two bill-pays with FX fees settled at the same moment. wallet-service settles a payment's rows in parallel, so one payment's principal lands between another payment and its fee in `product_accounts_ledger_audit_logs`. The merged line then carries the wrong balance (WAL-7077).
 - **Confirm:**
   1. Find the last line Codat accepted per account (4a); its balance is the `openingBalance`.
   2. Compare expected and sent balance per line of the failing batch (3a). The first line with `diff ≠ 0` is the broken one.
   3. Read its fee rows (3b) and the source audit log and `postedAt` running balance (3c, 3d) to see the interleaving.
-- **Fix the line:** set the fee row's `accountBalance` to the line's `expectedBalance` (3e: pre-check, update, verify). It is a prod write, so it goes through the prod SQL approval flow. The next hourly push sends the queued lines.
+- **Fix the line:** set the fee row's `accountBalance` to the line's `expectedBalance` with block 3e. The user runs this prod write:
+  1. Write the filled-in pre-check, `UPDATE`, rollback and verify SQL to a file in `~/github/JeevesInc/.dev/drafts/`.
+  2. Show the user the `UPDATE` and the expected row count (1), with the file path.
+  3. The user runs it; then re-run 3a to confirm `diff` is 0. The next hourly push sends the queued lines.
 
 ## ❌ Error: `feedConnectionId … not found` (from Xero)
 
 - **Cause:** the customer reset or reconnected the bank feed in Xero. Codat's mapping for the account drops to `disconnected` with no target. Reconnecting in the Jeeves UI only un-pauses our rows (`handleBankFeedAccount` in `src/services/integration/bank-feeds-account.service.ts` returns early for connected accounts), so the mapping stays broken.
-- **Confirm:** run the script's `read` and check `account-mapping.json`: `status` `disconnected`, no `targetAccountId`.
+- **Confirm:** hand the user the script's `read` to run with the `!` prefix, then check `account-mapping.json` in its output folder: `status` `disconnected`, no `targetAccountId`.
 - **Fix by remapping each account:**
   1. Get the ids from 1c: `codatSourceAccountId` is `<sourceId>`, `xeroAccountId` is `<targetId>`.
   2. Get the feed start from 4a: the last synced line's `txDate` plus one second, as `YYYY-MM-DDTHH:MM:SS` UTC. Xero then imports only the lines after it.
-  3. Run the remap; it shows the plan, asks `y/N`, posts the mapping and polls until `connected`:
+  3. Show the user the planned mappings, one row per account: `<sourceId>`, `<targetId>`, feed start.
+  4. Hand the user the remap command to run in their terminal with the `!` prefix, without `--yes`. The script asks for the Codat API key, shows the plan, asks `y/N`, posts the mapping and polls until `connected`:
      ```bash
-     ${CLAUDE_SKILL_DIR}/scripts/codat-bank-feeds.sh remap <companyId> <connectionId> \
+     ! ${CLAUDE_SKILL_DIR}/scripts/codat-bank-feeds.sh remap <codatCompanyId> <connectionId> \
        --map <sourceId> <targetId> <YYYY-MM-DDTHH:MM:SS>
      ```
-     `<companyId>` and `<connectionId>` are the Codat ids from 1a.
+     `<codatCompanyId>` is `integration.externalCompanyId` and `<connectionId>` is `integration.connectionId`, both from 1a. Add one `--map` per account, and write `${CLAUDE_SKILL_DIR}` out as its absolute path so the command runs in the user's shell.
 
 ## 🔌 Codat endpoints
 

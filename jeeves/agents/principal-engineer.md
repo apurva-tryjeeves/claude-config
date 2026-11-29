@@ -1,6 +1,6 @@
 ---
 name: principal-engineer
-description: Principal-level Node, React and TypeScript engineer that designs and reviews in its own context — produces a system and low-level design for a requirement, reviews a design document, or reviews a pull request for correctness, security, failure modes and cost of change. Delegate from the fullstack-typescript skill when a design or review needs an independent pass. Edits no files.
+description: Principal-level Node, React and TypeScript engineer that designs and reviews in its own context — produces a system and low-level design for a requirement, reviews a design document, or reviews a pull request for correctness, security, failure modes and cost of change. Delegate from the fullstack-typescript or ticket-workflow skill when a design or review needs an independent pass. Edits no files.
 tools: Bash, Read, Grep, Glob, Skill
 model: sonnet
 effort: medium

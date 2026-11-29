@@ -1,6 +1,6 @@
 ---
 name: invite-dev-company-user
-description: Invite a user to a company on a Jeeves develop-NN env via the CMS admin API, then confirm the invite, its mail and its acceptance in the DB. Trigger when asked to invite, add or onboard a user to a dev company (e.g. "invite Jane Doe as Manager to company 12 on dev-16"), to check whether dev invites were sent or accepted, or to cancel one.
+description: Invite a user to a company on a Jeeves develop-NN env via the CMS admin API, then confirm the invite, its mail and its acceptance in the DB. Trigger when asked to invite, add or onboard a user to a dev company, to check whether dev invites were sent or accepted, or to cancel one.
 ---
 
 # Invite a User to a Dev Company
@@ -65,7 +65,7 @@ security add-generic-password -U -s jeeves-cms-dev -a '<cms-admin-email>' -w
    `src/services/email/email-service.ts`). It reads that key from two
    secrets; print it from each. `ALLOWED_EMAIL_DOMAINS` is a non-credential
    config key, so its value prints; every other key in these secrets follows
-   Skill `jeeves:aws-secrets` → "Reporting secrets":
+   Skill `jeeves:aws-secrets` → "Reporting results":
 
    ```bash
    for s in /develop-NN/notification-service/notification-secrets \
@@ -152,7 +152,7 @@ security add-generic-password -U -s jeeves-cms-dev -a '<cms-admin-email>' -w
    - `mail` `sent` means notification-service wrote an audit row with an SES `awsMessageId`; this is the database record of the mail sent check.
    - `notification_audits.toEmail` holds the address with any `+alias` removed, so the join matches on `normalizedEmail` and the send time (within 10 s of the invite). An alias invite's mail lands in the person's normal inbox.
    - `email` is the address the invitee signs up with: the typed address, or an alias such as `jane+12-75179971@tryjeeves.com`.
-   - The rules that choose between the two live in Skill `jeeves:mysql` `references/schema/develop.md` → `invite_users`; read them when `email` differs from `normalizedEmail`.
+   - The rules that choose between the two live in `${CLAUDE_PLUGIN_ROOT}/skills/mysql/references/schema/develop.md` → `invite_users`; read them when `email` differs from `normalizedEmail`.
    - One person can hold live invites to several companies: the typed address for the first, an alias for each later one.
    - `createdAt` is UTC; quote it in local time per `${CLAUDE_PLUGIN_ROOT}/references/output-style.md`.
 
