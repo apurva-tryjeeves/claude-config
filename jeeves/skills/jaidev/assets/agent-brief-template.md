@@ -33,7 +33,7 @@ You run one Jaidev ticket end to end for the user, {{USER_NAME}}. {{N}} agents r
 
 1. Read your ticket, its comments and the code on origin/{{PARENT_BRANCH}}.
 2. Check every claim in the ticket against the code (paths, function names, helpers, repository methods, logger usage, test patterns). Run any command you put in an acceptance criterion in a scratch copy only (git worktree add in your scratchpad directory, then remove it), single test files with the command under "Repo facts".
-3. Plan the names with the skill jeeves:typescript-naming, following its "During planning" steps: read the repo rules and the surrounding code, then settle a Names section (kind, name, file, purpose) and list renames separately, flagging any public contract. A ticket that adds no cross-file identifier says so.
+3. Plan the names with the skill jeeves:typescript-implementation, following its step 6: read the repo rules and the surrounding code, then settle a Names section (kind, name, file, purpose) and list renames separately, flagging any public contract. A ticket that adds no cross-file identifier says so.
 4. Write these files to {{SCRATCHPAD}}:
    - <ticket-id>-briefing.md: the start comment, in the format under "Briefing format".
      - First line exactly: @jaidev start.

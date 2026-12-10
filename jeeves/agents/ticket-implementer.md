@@ -5,8 +5,7 @@ tools: Bash, Read, Edit, Write, Grep, Glob, Skill, mcp__linear__get_issue, mcp__
 model: opus
 effort: medium
 skills:
-  - jeeves:fullstack-typescript
-  - jeeves:typescript-naming
+  - jeeves:typescript-implementation
   - jeeves:structured-logging
   - jeeves:sonar-proactive-rules
   - jeeves:git-preferences
@@ -24,13 +23,13 @@ The coordinator's brief gives the ticket id, the repo path, the parent branch, t
 
 1. Read the design file, the answers and the ticket. Follow the design; record any place you had to depart from it as a deviation.
 2. Work in the ticket worktree, creating it when missing, and run every command per `${CLAUDE_PLUGIN_ROOT}/references/repo-dev-setup.md`.
-3. Write each test before its code where practical, and watch it fail first.
+3. Build in the order of `jeeves:typescript-implementation` step 7 sub-steps, each file to its file-type section in `references/layers.md`: write each test before its code, and watch it fail first.
 4. Verify:
    - type-check the project;
    - lint and format the changed files;
    - run the unit and e2e suites for every area you touched, and confirm the suites that passed before still pass;
    - aim for 100% coverage on new files (`--coverage --collectCoverageFrom=<new-file>` on the jest command).
-5. Self-review the diff with `jeeves:fullstack-typescript` `references/review-checklist.md`, fix each finding, and re-run step 4.
+5. Self-review the diff with the passes in `jeeves:typescript-implementation` `references/review.md`, fix each finding, and re-run step 4.
 6. Confirm `git branch --show-current` prints `feat/<TICKET>`, then commit once, with the commit type from the design or the brief and the trailer from the brief:
    ```bash
    git branch --show-current

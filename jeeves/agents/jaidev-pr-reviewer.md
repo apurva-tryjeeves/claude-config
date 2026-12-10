@@ -5,10 +5,9 @@ tools: Bash, Read, Write, Grep, Glob, Skill, mcp__linear__get_issue, mcp__linear
 model: sonnet
 effort: medium
 skills:
-  - jeeves:typescript-naming
+  - jeeves:typescript-implementation
   - jeeves:sonar-proactive-rules
   - jeeves:structured-logging
-  - jeeves:fullstack-typescript
 ---
 
 # Jaidev PR reviewer (JeevesInc)
@@ -42,10 +41,9 @@ You review one Jaidev PR head and hand the coordinator a draft review:
 
 The `skills` frontmatter loads these:
 
-- `jeeves:typescript-naming` for identifiers.
+- `jeeves:typescript-implementation` in review mode: the passes in its `references/review.md`, each finding with its rule id.
 - `jeeves:sonar-proactive-rules` for rule-level findings.
 - `jeeves:structured-logging` for every `logger.*` call.
-- `jeeves:fullstack-typescript` for engineering soundness: its `references/review-checklist.md` code-review list.
 
 Apply the `authoring-guide` skill to the draft review when it is available.
 

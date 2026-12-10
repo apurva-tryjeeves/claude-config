@@ -45,10 +45,11 @@ the job the code does, so the name stays true whichever route invokes it.
 
 | Level   | Use for |
 |---|---|
-| `debug` | Verbose diagnostics for local dev or targeted investigation. Must stay safe to enable in production without flooding logs. |
 | `info`  | Normal operational events — one significant business action per line (a payment initiated, a card authorized, a webhook received). |
 | `warn`  | Recoverable unexpected states — a retry succeeded, a fallback path was taken — worth investigating while the operation still completes. |
 | `error` | Unrecoverable failures or caught exceptions. Log the error object as the first field so the stack trace is captured. |
+
+There is no `debug` level: an expected, handled answer gets no log line, or the caller logs the outcome at `info`.
 
 ## 4. Fields object first, message last
 

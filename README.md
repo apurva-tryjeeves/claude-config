@@ -5,8 +5,9 @@ The `jeeves` plugin: skills and agents for JeevesInc engineering work — ticket
 review, deploys, releases and hotfixes (Jenkins, Notion release pages, Slack
 release notes), prod debugging and verification (MySQL, OpenSearch, trace-tx,
 investigator and verifier agents), dev-env setup (AWS secrets, repo sync, dev
-users, wallets), and TypeScript, naming, logging, SQS, SonarCloud, git/PR and
-plugin-Python standards.
+users, wallets), and TypeScript design and implementation (layers, naming,
+code style, data layer, tests and review), logging, SQS, SonarCloud, git/PR
+and plugin-Python standards.
 
 ## Requirements
 

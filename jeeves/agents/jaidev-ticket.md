@@ -23,7 +23,7 @@ You carry one Jaidev ticket from briefing to close-out. The shared brief in the 
 
 ## Skills to apply
 
-- `jeeves:typescript-naming` for every identifier the briefing introduces.
+- `jeeves:typescript-implementation` for every identifier the briefing introduces (`references/naming.md`) and for reviewing Jaidev's plan and code (review mode).
 - `jeeves:sonar-proactive-rules` when you write or review TypeScript.
 - `jeeves:structured-logging` for every `logger.*` call in briefed code.
 - the `authoring-guide` skill when it is installed, for every comment, briefing and report.

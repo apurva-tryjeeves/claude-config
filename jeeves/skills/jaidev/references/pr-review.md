@@ -64,9 +64,9 @@ Review against the head SHA you record:
 - the effect beyond the PR: the deploy build (e.g. the Dockerfile's
   `npm run build`) and other open PRs against the same base;
 - the diff is clean of secrets and internal hostnames;
-- engineering soundness: the code-review list in the
-  `jeeves:fullstack-typescript` skill's `references/review-checklist.md`
-  (correctness, failure paths, security, data, types, structure, runtime);
+- engineering soundness: the passes in the
+  `jeeves:typescript-implementation` skill's `references/review.md`
+  (layers, concurrency, data, errors, security, types, style, tests);
 - each finding traced through its call sites before it is reported.
 
 ## Commands
