@@ -53,7 +53,7 @@ verified fact in the briefing becomes a correct assumption in its plan:
   `--coverageReporters=text-summary` when coverage is on, and pipe long
   runs through `tail -40`.
 - Settle every identifier the briefing introduces with the
-  `jeeves:typescript-naming` skill, following its "During planning" steps.
+  `jeeves:typescript-implementation` skill, following its step 6.
   Read the repo rules and the surrounding code first, then write the Names
   table (kind, name, file, purpose) and the renames list. The names comment
   carries the table, and Jaidev uses the names as written.

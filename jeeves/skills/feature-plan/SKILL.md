@@ -38,7 +38,7 @@ and data look like today. Work against a **dev-xx** environment (step 4 asks whi
    standards in `jeeves:fullstack-typescript`: add the requirements with
    numbers, the failure modes, the security notes and the rollback step from
    its `references/system-design.md` template. For TypeScript services, settle
-   new identifier and file names with `jeeves:typescript-naming` first. Save it as a reviewable markdown
+   new identifier and file names with `jeeves:typescript-implementation` step 6 first. Save it as a reviewable markdown
    file; ask the user where, defaulting to
    `<ticket-or-feature>-plan.md` in the working directory.
 

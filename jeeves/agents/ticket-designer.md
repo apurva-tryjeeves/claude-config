@@ -6,7 +6,7 @@ model: opus
 effort: high
 skills:
   - jeeves:fullstack-typescript
-  - jeeves:typescript-naming
+  - jeeves:typescript-implementation
   - jeeves:sonar-proactive-rules
 ---
 
@@ -22,9 +22,9 @@ The coordinator's brief gives the ticket id, the repo path, the parent branch, t
 
 1. Read the ticket, its comments and the design doc, then the code the ticket touches and the code that calls it.
 2. Set up the ticket worktree when it is missing, per `${CLAUDE_PLUGIN_ROOT}/references/repo-dev-setup.md`, and read the code there.
-3. Apply `jeeves:fullstack-typescript` steps 2–4, then write `~/github/JeevesInc/.dev/drafts/<TICKET>-design.md` with these sections:
+3. Apply `jeeves:fullstack-typescript` steps 2–4 and `jeeves:typescript-implementation` write-mode steps 1–6, then write `~/github/JeevesInc/.dev/drafts/<TICKET>-design.md` with these sections:
    - **Files:** each file to add or change, with its purpose.
-   - **Public types and signatures:** exact TypeScript, named per `jeeves:typescript-naming`.
+   - **Public types and signatures:** exact TypeScript, named per `jeeves:typescript-implementation` `references/naming.md`.
    - **Queries:** each query, with the SQL it produces.
    - **Flow:** step by step, marking where each lock and transaction opens and closes and which connection each query runs on.
    - **Errors:** each failure and what it maps to (status, typed result, retry).
